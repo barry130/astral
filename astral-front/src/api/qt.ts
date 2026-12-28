@@ -222,9 +222,14 @@ export const sourceReleaseApi = {
     request.get(releases, { params: { pageNum, pageSize, ...params } }),
   catalog: (tag: string): Promise<ApiResult<QtPluginEntry[]>> =>
     request.get(releases + '/catalog', { params: { tag }, timeout: 20000 }),
+  local: (localFile: string): Promise<ApiResult<QtPluginEntry>> =>
+    request.post(releases + '/catalog/local', { localFile }),
   stats: (): Promise<ApiResult<QtSourceStatRow[]>> => request.get(releases + '/stats'),
   create: (
-    data: QtSourceScope & { catalogTag: string; pluginId: string; sha256: string },
+    data: QtSourceScope & { pluginId: string; sha256: string } & (
+      | { catalogTag: string; localFile?: never }
+      | { localFile: string; catalogTag?: never }
+    ),
   ): Promise<ApiResult<QtSourceRelease>> => request.post(releases, data, { timeout: 40000 }),
   update: (id: string, data: QtSourceScope): Promise<ApiResult<void>> =>
     request.put(`${releases}/${id}`, data),
