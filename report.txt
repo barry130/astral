@@ -1,4 +1,4 @@
-5929b7d60cd5c90cefc598dd628d165e179c15f0 success 52271133105
+43ef7ebf8d0475ccce83a99cb18e72f11b0c574b success 52284035358
 == step-1.log
 [INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
@@ -8,15 +8,15 @@
 [INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.231 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.229 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.138 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.025 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.236 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.221 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.137 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
 [INFO] Tests run: 972, Failures: 0, Errors: 0, Skipped: 8
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.24 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.79 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 [INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.24 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 27.79 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 == step-2.log
 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
@@ -93,24 +93,24 @@ WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
 [INFO] ------------------------------------------------------------------------
 [INFO] Reactor Summary for astral 1.0.0:
 [INFO] 
-[INFO] astral ............................................. SUCCESS [  1.570 s]
-[INFO] astral-common ...................................... SUCCESS [  1.182 s]
-[INFO] astral-schema ...................................... SUCCESS [  0.579 s]
-[INFO] astral-dao ......................................... SUCCESS [  0.475 s]
-[INFO] astral-log ......................................... SUCCESS [  0.091 s]
-[INFO] astral-plugin-api .................................. SUCCESS [  0.038 s]
-[INFO] astral-auth ........................................ SUCCESS [  0.359 s]
-[INFO] astral-job ......................................... SUCCESS [  1.863 s]
-[INFO] astral-system ...................................... SUCCESS [  0.972 s]
-[INFO] astral-monitor ..................................... SUCCESS [  0.279 s]
-[INFO] astral-sequence .................................... SUCCESS [  0.208 s]
-[INFO] astral-plugin ...................................... SUCCESS [  4.530 s]
-[INFO] astral-server ...................................... SUCCESS [  0.293 s]
+[INFO] astral ............................................. SUCCESS [  1.591 s]
+[INFO] astral-common ...................................... SUCCESS [  1.274 s]
+[INFO] astral-schema ...................................... SUCCESS [  0.588 s]
+[INFO] astral-dao ......................................... SUCCESS [  0.523 s]
+[INFO] astral-log ......................................... SUCCESS [  0.096 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.048 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.383 s]
+[INFO] astral-job ......................................... SUCCESS [  2.406 s]
+[INFO] astral-system ...................................... SUCCESS [  1.162 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.322 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.250 s]
+[INFO] astral-plugin ...................................... SUCCESS [  5.198 s]
+[INFO] astral-server ...................................... SUCCESS [  0.315 s]
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  13.750 s
-[INFO] Finished at: 2026-12-28T10:09:16Z
+[INFO] Total time:  15.362 s
+[INFO] Finished at: 2026-12-28T11:30:03Z
 [INFO] ------------------------------------------------------------------------
 Total style 779
 DataScopeResolver.java 1 {('warning', 'NPathComplexityCheck'): 1}
@@ -118,23 +118,23 @@ MusicToolProvider.java 3 {('warning', 'NPathComplexityCheck'): 1, ('warning', 'M
 QtAdminController.java 1 {('warning', 'NPathComplexityCheck'): 1}
 QtUserService.java 10 {('warning', 'DeclarationOrderCheck'): 8, ('warning', 'ParameterAssignmentCheck'): 2}
 QtSourceService.java 2 {('warning', 'NPathComplexityCheck'): 2}
-[INFO] astral-common ...................................... SUCCESS [  6.410 s]
-[INFO] astral-schema ...................................... SUCCESS [  7.965 s]
-[INFO] astral-dao ......................................... SUCCESS [  7.961 s]
-[INFO] astral-log ......................................... SUCCESS [  4.284 s]
-[INFO] astral-plugin-api .................................. SUCCESS [  2.764 s]
-[INFO] astral-auth ........................................ SUCCESS [  7.459 s]
-[INFO] astral-job ......................................... SUCCESS [ 13.767 s]
-[INFO] astral-system ...................................... SUCCESS [ 11.340 s]
-[INFO] astral-monitor ..................................... SUCCESS [  7.372 s]
-[INFO] astral-sequence .................................... SUCCESS [  6.033 s]
-[INFO] astral-plugin ...................................... SUCCESS [ 41.158 s]
-[INFO] astral-server ...................................... SUCCESS [  6.088 s]
+[INFO] astral-common ...................................... SUCCESS [  6.848 s]
+[INFO] astral-schema ...................................... SUCCESS [  7.387 s]
+[INFO] astral-dao ......................................... SUCCESS [  8.293 s]
+[INFO] astral-log ......................................... SUCCESS [  4.654 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  2.839 s]
+[INFO] astral-auth ........................................ SUCCESS [  6.851 s]
+[INFO] astral-job ......................................... SUCCESS [ 13.538 s]
+[INFO] astral-system ...................................... SUCCESS [ 11.263 s]
+[INFO] astral-monitor ..................................... SUCCESS [  7.268 s]
+[INFO] astral-sequence .................................... SUCCESS [  6.212 s]
+[INFO] astral-plugin ...................................... SUCCESS [ 39.913 s]
+[INFO] astral-server ...................................... SUCCESS [  6.044 s]
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 [INFO] ------------------------------------------------------------------------
-[INFO] Total time:  02:05 min
-[INFO] Finished at: 2026-12-28T10:11:44Z
+[INFO] Total time:  02:04 min
+[INFO] Finished at: 2026-12-28T11:32:31Z
 [INFO] ------------------------------------------------------------------------
 SpotBugs reports 12 issues 545
 QtAdminController.java 207 BX_UNBOXING_IMMEDIATELY_REBOXED 2
@@ -143,10 +143,10 @@ QtAdminController.java 207 BX_UNBOXING_IMMEDIATELY_REBOXED 2
 added 342 packages in 14s
 
 added 29 packages in 2s
-✔ unavailable storage still follows the system until a user makes an explicit choice (13.192234ms)
-✔ preferences synchronize across tabs and removing them restores system following (9.784761ms)
-✔ the last unsubscribe removes shared native media and storage listeners (7.980246ms)
-✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (196.24269ms)
+✔ unavailable storage still follows the system until a user makes an explicit choice (15.521592ms)
+✔ preferences synchronize across tabs and removing them restores system following (10.95626ms)
+✔ the last unsubscribe removes shared native media and storage listeners (7.852877ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (204.529796ms)
 ℹ tests 282
 ℹ suites 0
 ℹ pass 282
@@ -154,7 +154,7 @@ added 29 packages in 2s
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 96534.483932
+ℹ duration_ms 96966.185043
 == step-4.log
 
 > astral-front@1.0.0 lint
@@ -171,22 +171,22 @@ All matched files use Prettier code style!
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.js took 21ms
+✓ Running next.config.js took 18ms
 Warning: Custom Cache-Control headers detected for the following routes:
   - /_next/static/:path*
 
 Setting a custom Cache-Control header can break Next.js development behavior.
 
   Creating an optimized production build ...
-✓ Compiled successfully in 8.3s
+✓ Compiled successfully in 8.7s
   Running TypeScript ...
-  Finished TypeScript in 11.8s ...
+  Finished TypeScript in 12.1s ...
   Collecting page data using 3 workers ...
   Generating static pages using 3 workers (0/50) ...
   Generating static pages using 3 workers (12/50) 
   Generating static pages using 3 workers (24/50) 
   Generating static pages using 3 workers (37/50) 
-✓ Generating static pages using 3 workers (50/50) in 816ms
+✓ Generating static pages using 3 workers (50/50) in 848ms
   Finalizing page optimization ...
 
 Route (app)
