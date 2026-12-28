@@ -1,4 +1,4 @@
-332cf1104521181840ea1133d1f4e35a3ec60637 failure 52257780054
+4d8e61c91289c28659786b8de571c06b2c037da2 failure 52259719571
 == step-1.log
 [INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
@@ -8,48 +8,79 @@
 [INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.224 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.199 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.165 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.237 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.184 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.124 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
 [INFO] Tests run: 972, Failures: 0, Errors: 0, Skipped: 8
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.93 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.59 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 [INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.93 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.59 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 == step-2.log
 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
 WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
 WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
-[ERROR]          ····@BeforeAll
-[ERROR]          ····static·void·initTableInfo()·{
-[ERROR]          ········TableInfoHelper.initTableInfo(
-[ERROR]         -················new·MapperBuilderAssistant(new·MybatisConfiguration(),·"ai-mcp-header-test"),
-[ERROR]         -················AiMcpServerEntity.class);
-[ERROR]         +················new·MapperBuilderAssistant(new·MybatisConfiguration(),·"ai-mcp-header-test"),·AiMcpServerEntity.class);
-[ERROR]          ····}
-[ERROR]          
-[ERROR]          ····private·static·AiProperties·properties(String·kek)·{
-[ERROR] Run 'mvn spotless:apply' to fix these violations.
-[ERROR] -> [Help 1]
-[ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] 
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -rf :astral-plugin
+[INFO] 
+[INFO] astral ............................................. SUCCESS [  1.721 s]
+[INFO] astral-common ...................................... SUCCESS [  0.846 s]
+[INFO] astral-schema ...................................... SUCCESS [  0.492 s]
+[INFO] astral-dao ......................................... SUCCESS [  0.442 s]
+[INFO] astral-log ......................................... SUCCESS [  0.084 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.033 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.308 s]
+[INFO] astral-job ......................................... SUCCESS [  1.903 s]
+[INFO] astral-system ...................................... SUCCESS [  0.872 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.237 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.189 s]
+[INFO] astral-plugin ...................................... SUCCESS [  3.757 s]
+[INFO] astral-server ...................................... SUCCESS [  0.232 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  12.116 s
+[INFO] Finished at: 2026-12-28T08:56:48Z
+[INFO] ------------------------------------------------------------------------
+Total style 806
+DataScopeResolver.java 1 {('warning', 'NPathComplexityCheck'): 1}
+MusicToolProvider.java 3 {('warning', 'NPathComplexityCheck'): 1, ('warning', 'MethodNameCheck'): 2}
+QtSourceRelease.java 18 {('warning', 'DeclarationOrderCheck'): 18}
+QtAdminController.java 1 {('warning', 'NPathComplexityCheck'): 1}
+QtPluginCatalog.java 3 {('warning', 'ParameterAssignmentCheck'): 1, ('warning', 'EqualsAvoidNullCheck'): 1, ('warning', 'BooleanExpressionComplexityCheck'): 1}
+QtPluginRoutesService.java 6 {('warning', 'EqualsAvoidNullCheck'): 6}
+QtUserService.java 10 {('warning', 'DeclarationOrderCheck'): 8, ('warning', 'ParameterAssignmentCheck'): 2}
+QtSourceService.java 2 {('warning', 'NPathComplexityCheck'): 2}
+[INFO] astral-common ...................................... SUCCESS [  4.934 s]
+[INFO] astral-schema ...................................... SUCCESS [  5.485 s]
+[INFO] astral-dao ......................................... SUCCESS [  6.099 s]
+[INFO] astral-log ......................................... SUCCESS [  3.144 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  2.105 s]
+[INFO] astral-auth ........................................ SUCCESS [  5.204 s]
+[INFO] astral-job ......................................... SUCCESS [  9.521 s]
+[INFO] astral-system ...................................... SUCCESS [  7.984 s]
+[INFO] astral-monitor ..................................... SUCCESS [  5.655 s]
+[INFO] astral-sequence .................................... SUCCESS [  4.200 s]
+[INFO] astral-plugin ...................................... SUCCESS [ 29.469 s]
+[INFO] astral-server ...................................... SUCCESS [  4.351 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:30 min
+[INFO] Finished at: 2026-12-28T08:58:39Z
+[INFO] ------------------------------------------------------------------------
+  File "<stdin>", line 1
+    import collections, glob, xml.etree.ElementTree as et
+IndentationError: unexpected indent
 == step-3.log
 
-added 342 packages in 13s
+added 342 packages in 12s
 
 added 29 packages in 1s
-✔ unavailable storage still follows the system until a user makes an explicit choice (6.978164ms)
-✔ preferences synchronize across tabs and removing them restores system following (5.54464ms)
-✔ the last unsubscribe removes shared native media and storage listeners (4.283547ms)
-✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (110.936125ms)
+✔ unavailable storage still follows the system until a user makes an explicit choice (9.133648ms)
+✔ preferences synchronize across tabs and removing them restores system following (7.617836ms)
+✔ the last unsubscribe removes shared native media and storage listeners (5.507293ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (143.688163ms)
 ℹ tests 282
 ℹ suites 0
 ℹ pass 282
@@ -57,7 +88,7 @@ added 29 packages in 1s
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 58555.937853
+ℹ duration_ms 71414.199562
 == step-4.log
 
 > astral-front@1.0.0 lint
@@ -74,22 +105,22 @@ All matched files use Prettier code style!
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.js took 10ms
+✓ Running next.config.js took 13ms
 Warning: Custom Cache-Control headers detected for the following routes:
   - /_next/static/:path*
 
 Setting a custom Cache-Control header can break Next.js development behavior.
 
   Creating an optimized production build ...
-✓ Compiled successfully in 5.2s
+✓ Compiled successfully in 6.6s
   Running TypeScript ...
-  Finished TypeScript in 7.1s ...
+  Finished TypeScript in 9.2s ...
   Collecting page data using 3 workers ...
   Generating static pages using 3 workers (0/50) ...
   Generating static pages using 3 workers (12/50) 
   Generating static pages using 3 workers (24/50) 
   Generating static pages using 3 workers (37/50) 
-✓ Generating static pages using 3 workers (50/50) in 507ms
+✓ Generating static pages using 3 workers (50/50) in 623ms
   Finalizing page optimization ...
 
 Route (app)
