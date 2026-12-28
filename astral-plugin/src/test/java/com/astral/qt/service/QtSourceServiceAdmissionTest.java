@@ -122,7 +122,9 @@ class QtSourceServiceAdmissionTest {
         assertThrows(UnsupportedOperationException.class, () -> result.plugins().clear());
         var plugin = result.plugins().getLast();
         assertThrows(UnsupportedOperationException.class, () -> plugin.systems().clear());
-        assertThrows(UnsupportedOperationException.class, () -> plugin.revokedVersions().clear());
+        assertThrows(
+                UnsupportedOperationException.class,
+                () -> plugin.revokedVersions().clear());
     }
 
     @Test
