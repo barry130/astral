@@ -1,0 +1,22 @@
+e62df0f1ad06a7b6cc9e7f72ef025a7fda06fad7 success 52304898901
+== step-1.log
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] astral-job ......................................... SUCCESS [  1.355 s]
+[INFO] astral-system ...................................... SUCCESS [  0.795 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.214 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.138 s]
+[INFO] astral-plugin ...................................... SUCCESS [  4.159 s]
+[INFO] astral-server ...................................... SUCCESS [  0.282 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.486 s
+[INFO] Finished at: 2026-12-28T13:28:42Z
+[INFO] ------------------------------------------------------------------------
+
+added 342 packages in 15s
+src/app/dashboard/qt/SourceReleasesTab.tsx 208ms (unchanged)
+src/api/qt.ts 34ms
