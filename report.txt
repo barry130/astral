@@ -1,253 +1,135 @@
-37a926a4aca63030844b80e34a7d7991e9358fc5 success 52240642259
+28a925adb8ca9a92a5f5b0f0e722a62d5a140202 success 52241860318
 == step-1.log
-[INFO]   from astral-job/pom.xml
-[INFO] --------------------------------[ jar ]---------------------------------
-[INFO] 
-[INFO] --- resources:3.5.0:resources (default-resources) @ astral-job ---
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-job/src/main/resources
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-job/src/main/resources
-[INFO] 
-[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-job ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 52 source files with javac [debug parameters release 25] to target/classes
-[INFO] 
-[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-job ---
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-job/src/test/resources
-[INFO] 
-[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-job ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 17 source files with javac [debug parameters release 25] to target/test-classes
-[INFO] /home/runner/work/astral/astral/astral-job/src/test/java/com/astral/job/schedule/JobScheduleCommandPostgresTest.java: /home/runner/work/astral/astral/astral-job/src/test/java/com/astral/job/schedule/JobScheduleCommandPostgresTest.java uses unchecked or 
-[INFO] /home/runner/work/astral/astral/astral-job/src/test/java/com/astral/job/schedule/JobScheduleCommandPostgresTest.java: Recompile with -Xlint:unchecked for details.
-[INFO] 
-[INFO] --- surefire:3.5.6:test (default-test) @ astral-job ---
-[INFO] 
-[INFO] ----------------------< com.astral:astral-system >----------------------
-[INFO] Building astral-system 1.0.0                                      [9/10]
-[INFO]   from astral-system/pom.xml
-[INFO] --------------------------------[ jar ]---------------------------------
-[INFO] 
-[INFO] --- resources:3.5.0:resources (default-resources) @ astral-system ---
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-system/src/main/resources
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-system/src/main/resources
-[INFO] 
-[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-system ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 98 source files with javac [debug parameters release 25] to target/classes
-[INFO] /home/runner/work/astral/astral/astral-system/src/main/java/com/astral/system/notice/NoticeServiceImpl.java: Some input files use or override a deprecated API.
-[INFO] /home/runner/work/astral/astral/astral-system/src/main/java/com/astral/system/notice/NoticeServiceImpl.java: Recompile with -Xlint:deprecation for details.
-[INFO] 
-[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-system ---
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-system/src/test/resources
-[INFO] 
-[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-system ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 24 source files with javac [debug parameters release 25] to target/test-classes
-[INFO] /home/runner/work/astral/astral/astral-system/src/test/java/com/astral/system/controller/MailTemplatePatchPersistenceTest.java: Some input files use or override a deprecated API.
-[INFO] /home/runner/work/astral/astral/astral-system/src/test/java/com/astral/system/controller/MailTemplatePatchPersistenceTest.java: Recompile with -Xlint:deprecation for details.
-[INFO] /home/runner/work/astral/astral/astral-system/src/test/java/com/astral/system/notify/NotifyPublisherDeliveryTest.java: Some input files use unchecked or unsafe operations.
-[INFO] /home/runner/work/astral/astral/astral-system/src/test/java/com/astral/system/notify/NotifyPublisherDeliveryTest.java: Recompile with -Xlint:unchecked for details.
-[INFO] 
-[INFO] --- surefire:3.5.6:test (default-test) @ astral-system ---
-[INFO] 
-[INFO] ----------------------< com.astral:astral-plugin >----------------------
-[INFO] Building astral-plugin 1.0.0                                     [10/10]
-[INFO]   from astral-plugin/pom.xml
-[INFO] --------------------------------[ jar ]---------------------------------
-[INFO] 
-[INFO] --- resources:3.5.0:resources (default-resources) @ astral-plugin ---
-[INFO] Copying 0 resource from src/main/resources to target/classes
-[INFO] Copying 87 resources from src/main/resources to target/classes
-[INFO] 
-[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-plugin ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 426 source files with javac [debug parameters release 25] to target/classes
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/main/java/com/astral/ai/service/AiAgentService.java: Some input files use or override a deprecated API.
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/main/java/com/astral/ai/service/AiAgentService.java: Recompile with -Xlint:deprecation for details.
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/main/java/com/astral/ai/tool/MusicToolProvider.java: /home/runner/work/astral/astral/astral-plugin/src/main/java/com/astral/ai/tool/MusicToolProvider.java uses unchecked or unsafe operations.
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/main/java/com/astral/ai/tool/MusicToolProvider.java: Recompile with -Xlint:unchecked for details.
-[INFO] 
-[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-plugin ---
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-plugin/src/test/resources
-[INFO] 
-[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-plugin ---
-[INFO] Recompiling the module because of changed dependency.
-[INFO] Compiling 130 source files with javac [debug parameters release 25] to target/test-classes
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/test/java/com/astral/ai/service/AiAgentConcurrencyTest.java: Some input files use or override a deprecated API.
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/test/java/com/astral/ai/service/AiAgentConcurrencyTest.java: Recompile with -Xlint:deprecation for details.
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/test/java/com/astral/ai/tool/AdminToolProviderPermissionCodeTest.java: Some input files use unchecked or unsafe operations.
-[INFO] /home/runner/work/astral/astral/astral-plugin/src/test/java/com/astral/ai/tool/AdminToolProviderPermissionCodeTest.java: Recompile with -Xlint:unchecked for details.
-[INFO] 
-[INFO] --- surefire:3.5.6:test (default-test) @ astral-plugin ---
-[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] 
-[INFO] -------------------------------------------------------
-[INFO]  T E S T S
-[INFO] -------------------------------------------------------
-[INFO] Running com.astral.plugin.core.PluginIsolationTest
-WARNING: A Java agent has been loaded dynamically (/home/runner/.m2/repository/net/bytebuddy/byte-buddy-agent/1.18.15/byte-buddy-agent-1.18.15.jar)
-WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
-WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
-WARNING: Dynamic loading of agents will be disallowed by default in a future release
-OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
-06:36:17.268 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 9.1.5.Final
-06:36:17.483 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
-06:36:17.483 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
-06:36:17.485 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 1 ms
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.700 s -- in com.astral.plugin.core.PluginIsolationTest
-[INFO] Running com.astral.qt.config.QtGlobalExceptionHandlerTest
-06:36:17.545 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=COMMON005, msg=权限不足
-06:36:17.546 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=AUTH001, msg=用户未登录
-06:36:17.546 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=AUTH008, msg=登录尝试次数过多，请60秒后再试
-06:36:17.546 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=PLUGIN002, msg=系统内置插件{0}不允许禁用
-06:36:17.546 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=null, msg=invalid payload
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
-[INFO] Running com.astral.qt.controller.QtAdminControllerUpdateTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.738 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
-[INFO] Running com.astral.qt.controller.QtAppControllerVersionCheckTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.036 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
-[INFO] Running com.astral.qt.controller.QtAdminControllerSafetyTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.145 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
-[INFO] Running com.astral.qt.service.QtAppServiceArtifactOverlayTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.051 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
-[INFO] Running com.astral.qt.service.QtUserConcurrentUpdateTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.918 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
-[INFO] Running com.astral.qt.service.QtEmailCodeVerifyScriptTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
-[INFO] Running com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.064 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Running com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.369 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Running com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.132 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Running com.astral.qt.service.QtDakaPersistenceTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.264 s -- in com.astral.qt.service.QtDakaPersistenceTest
-[INFO] Running com.astral.qt.service.QtSourceServiceAdmissionTest
-06:36:20.436 [main] WARN com.astral.qt.service.QtSourceService -- 跳过无效的插件投放条件 id=9
-06:36:20.439 [main] WARN com.astral.qt.service.QtSourceService -- 跳过无效的插件投放条件 id=9
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.170 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
-[INFO] 
-[INFO] Results:
-[INFO] 
-[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
-[INFO] ------------------------------------------------------------------------
-[INFO] Reactor Summary for astral 1.0.0:
-[INFO] 
-[INFO] astral ............................................. SUCCESS [  0.002 s]
-[INFO] astral-common ...................................... SUCCESS [  4.013 s]
-[INFO] astral-schema ...................................... SUCCESS [  2.941 s]
-[INFO] astral-dao ......................................... SUCCESS [  4.666 s]
-[INFO] astral-log ......................................... SUCCESS [  2.089 s]
-[INFO] astral-plugin-api .................................. SUCCESS [  0.121 s]
-[INFO] astral-auth ........................................ SUCCESS [  1.769 s]
-[INFO] astral-job ......................................... SUCCESS [  3.248 s]
-[INFO] astral-system ...................................... SUCCESS [  2.583 s]
-[INFO] astral-plugin ...................................... SUCCESS [ 14.562 s]
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  39.348 s
-[INFO] Finished at: 2026-12-28T06:36:20Z
-[INFO] ------------------------------------------------------------------------
+
+added 342 packages in 14s
+
+added 29 packages in 2s
+✔ new row confirmation remains reachable after the editor closes without a page reload (187.688741ms)
+✔ new row more-actions menu remains usable after an unrelated editor closes (54.399487ms)
+✔ a select outside a closing editor keeps its options selectable (48.220881ms)
+✔ an input-anchored autocomplete outside an editor remains connected after closing it (34.474218ms)
+✔ nested dialog confirmation portals into its own dialog and works after reopening (98.625894ms)
+✔ drawer selection stays inside the scroll-lock subtree on every open (80.355479ms)
+✔ dialog content continues forwarding object refs and callback-ref cleanup (26.381188ms)
+✔ the real source release page creates, publishes, edits and withdraws without reloading (872.512081ms)
+✔ the real system configuration page can confirm deletion directly after creation (424.809568ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3143.86517
 == step-2.log
-[INFO] Scanning for projects...
-[INFO] Loaded 25092 auto-discovered prefixes for remote repository central (prefixes-central.txt)
-[INFO] ------------------------------------------------------------------------
-[INFO] Reactor Build Order:
-[INFO] 
-[INFO] astral                                                             [pom]
-[INFO] astral-schema                                             [maven-plugin]
-[INFO] 
-[INFO] -------------------------< com.astral:astral >--------------------------
-[INFO] Building astral 1.0.0                                              [1/2]
-[INFO]   from pom.xml
-[INFO] --------------------------------[ pom ]---------------------------------
-[INFO] 
-[INFO] --- install:3.1.4:install (default-install) @ astral ---
-[INFO] Installing /home/runner/work/astral/astral/pom.xml to /home/runner/.m2/repository/com/astral/astral/1.0.0/astral-1.0.0.pom
-[INFO] 
-[INFO] ----------------------< com.astral:astral-schema >----------------------
-[INFO] Building astral-schema 1.0.0                                       [2/2]
-[INFO]   from astral-schema/pom.xml
-[INFO] ----------------------------[ maven-plugin ]----------------------------
-[INFO] 
-[INFO] --- resources:3.5.0:resources (default-resources) @ astral-schema ---
-[INFO] Copying 0 resource from src/main/resources to target/classes
-[INFO] Copying 54 resources from src/main/resources to target/classes
-[INFO] 
-[INFO] --- compiler:3.15.0:compile (default-compile) @ astral-schema ---
-[INFO] Nothing to compile - all classes are up to date.
-[INFO] 
-[INFO] --- plugin:3.16.0:descriptor (default-descriptor) @ astral-schema ---
-[INFO] Using 'UTF-8' encoding to read mojo source files.
-[INFO] java-annotations mojo extractor found 1 mojo descriptor.
-[INFO] java-javadoc mojo extractor found 0 mojo descriptor.
-[INFO] ant mojo extractor found 0 mojo descriptor.
-[INFO] bsh mojo extractor found 0 mojo descriptor.
-[INFO] 
-[INFO] --- resources:3.5.0:testResources (default-testResources) @ astral-schema ---
-[INFO] skip non existing resourceDirectory /home/runner/work/astral/astral/astral-schema/src/test/resources
-[INFO] 
-[INFO] --- compiler:3.15.0:testCompile (default-testCompile) @ astral-schema ---
-[INFO] Nothing to compile - all classes are up to date.
-[INFO] 
-[INFO] --- surefire:3.5.6:test (default-test) @ astral-schema ---
-[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
-[INFO] 
-[INFO] -------------------------------------------------------
-[INFO]  T E S T S
-[INFO] -------------------------------------------------------
-[INFO] Running com.astral.schema.codegen.CodeGenMojoTest
-[info] Found 1 schemas, generating Entity classes...
-[info]   Generated Entity: DemoUser.java
-[info] Entity generation complete: 1 files.
-[info] Found 2 schemas, generating Entity classes...
-[error]   Failed to generate Entity for demo_user: Entity 输出路径重复: /tmp/junit-2297894993921313209/out/com/astral/dao/entity/DuplicateUser.java
-[info] Code generation skipped.
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.294 s -- in com.astral.schema.codegen.CodeGenMojoTest
-[INFO] 
-[INFO] Results:
-[INFO] 
-[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0
-[INFO] 
-[INFO] 
-[INFO] --- jar:3.5.1:jar (default-jar) @ astral-schema ---
-[INFO] Building jar: /home/runner/work/astral/astral/astral-schema/target/astral-schema-1.0.0.jar
-[INFO] 
-[INFO] --- install:3.1.4:install (default-install) @ astral-schema ---
-[INFO] Installing /home/runner/work/astral/astral/astral-schema/pom.xml to /home/runner/.m2/repository/com/astral/astral-schema/1.0.0/astral-schema-1.0.0.pom
-[INFO] Installing /home/runner/work/astral/astral/astral-schema/target/astral-schema-1.0.0.jar to /home/runner/.m2/repository/com/astral/astral-schema/1.0.0/astral-schema-1.0.0.jar
-[INFO] ------------------------------------------------------------------------
-[INFO] Reactor Summary for astral 1.0.0:
-[INFO] 
-[INFO] astral ............................................. SUCCESS [  0.814 s]
-[INFO] astral-schema ...................................... SUCCESS [  2.472 s]
-[INFO] ------------------------------------------------------------------------
+
+> astral-front@1.0.0 lint
+> eslint src/
+
+
+/home/runner/work/astral/astral/astral-front/src/app/dashboard/qt/SourceReleasesTab.tsx
+  85:28  warning  The ref value 'listSeq.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'listSeq.current' to a variable inside the effect, and use that variable in the clean
+  93:45  warning  The ref value 'dialogSeq.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'dialogSeq.current' to a variable inside the effect, and use that variable in the c
+  93:67  warning  The ref value 'previewSeq.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'previewSeq.current' to a variable inside the effect, and use that variable in the
+
+✖ 3 problems (0 errors, 3 warnings)
+
+
+> astral-front@1.0.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.js took 18ms
+Warning: Custom Cache-Control headers detected for the following routes:
+  - /_next/static/:path*
+
+Setting a custom Cache-Control header can break Next.js development behavior.
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 8.8s
+  Running TypeScript ...
+  Finished TypeScript in 11.9s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/50) ...
+  Generating static pages using 3 workers (12/50) 
+  Generating static pages using 3 workers (24/50) 
+  Generating static pages using 3 workers (37/50) 
+✓ Generating static pages using 3 workers (50/50) in 862ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /403
+├ ○ /dashboard
+├ ○ /dashboard/alert
+├ ○ /dashboard/cms
+├ ○ /dashboard/cms/category
+├ ○ /dashboard/cms/comment
+├ ○ /dashboard/cms/page
+├ ƒ /dashboard/cms/page/[id]
+├ ○ /dashboard/cms/page/new
+├ ○ /dashboard/cms/post
+├ ƒ /dashboard/cms/post/[id]
+├ ○ /dashboard/cms/post/new
+├ ○ /dashboard/cms/setting
+├ ○ /dashboard/cms/share
+├ ○ /dashboard/cms/tag
+├ ○ /dashboard/config
+├ ○ /dashboard/feedback
+├ ○ /dashboard/job
+├ ○ /dashboard/log
+├ ○ /dashboard/plugin
+├ ○ /dashboard/plugin/ai
+├ ○ /dashboard/plugin/ai/assistant
+├ ○ /dashboard/plugin/ai/qa
+├ ○ /dashboard/plugin/checkin
+├ ○ /dashboard/plugin/storage
+├ ○ /dashboard/profile
+├ ○ /dashboard/qt
+├ ○ /dashboard/qt/recommendations
+├ ○ /dashboard/sequence
+├ ○ /dashboard/statistics
+├ ○ /dashboard/system/config
+├ ○ /dashboard/system/dict
+├ ○ /dashboard/system/mail
+├ ○ /dashboard/system/mail/account
+├ ○ /dashboard/system/mail/message-template
+├ ○ /dashboard/system/mail/notify-rule
+├ ○ /dashboard/system/mail/sms-provider
+├ ○ /dashboard/system/menu
+├ ○ /dashboard/system/message/statistics
+├ ○ /dashboard/system/permission
+├ ○ /dashboard/system/role
+├ ○ /dashboard/system/table-schema
+├ ○ /dashboard/system/token
+├ ○ /dashboard/system/user
+├ ○ /files
+├ ○ /icon.svg
+├ ○ /imgbed
+├ ○ /lightlisten
+└ ○ /login
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+== step-3.log
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.351 s -- in com.astral.plugin.core.PluginIsolationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.266 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.225 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.175 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.568 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.197 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.430 s -- in com.astral.qt.service.QtDakaPersistenceTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.236 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.70 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  3.688 s
-[INFO] Finished at: 2026-12-28T06:36:25Z
-[INFO] ------------------------------------------------------------------------
-[INFO] Scanning for projects...
-[INFO] Loaded 25092 auto-discovered prefixes for remote repository central (prefixes-central.txt)
-[INFO] 
-[INFO] -------------------------< com.astral:astral >--------------------------
-[INFO] Building astral 1.0.0
-[INFO]   from pom.xml
-[INFO] --------------------------------[ pom ]---------------------------------
-[INFO] 
-[INFO] --- astral-schema:1.0.0:generate (default-cli) @ astral ---
-[INFO] Found 2 schemas, generating Entity classes...
-[INFO]   Generated Entity: QtSourceRelease.java
-[INFO]   Generated Entity: QtSourceReport.java
-[INFO] Entity generation complete: 2 files.
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  0.926 s
-[INFO] Finished at: 2026-12-28T06:36:26Z
-[INFO] ------------------------------------------------------------------------
-/home/runner/work/_temp/36d5f362-d4d6-4d1c-aa42-d21aff134800.sh: line 8: rg: command not found
-/home/runner/work/_temp/generated/com/astral/dao/entity/QtSourceRelease.java:    private String pluginId;
-/home/runner/work/_temp/generated/com/astral/dao/entity/QtSourceReport.java:    private String pluginId;
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.70 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
