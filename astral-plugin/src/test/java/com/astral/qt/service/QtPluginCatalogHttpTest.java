@@ -53,7 +53,7 @@ class QtPluginCatalogHttpTest {
         server.start();
         try {
             URI root = URI.create("http://127.0.0.1:" + server.getAddress().getPort());
-            com.astral.common.http.BoundedHttpTransport.TargetPolicy policy = uri -> {
+            QtPluginCatalog.Resolver policy = (uri, deadline) -> {
                 checks.incrementAndGet();
                 return InetAddress.getAllByName(uri.getHost());
             };
@@ -75,6 +75,29 @@ class QtPluginCatalogHttpTest {
     }
 
     @Test
+    void distinguishesUnresolvedDomainFromNetworkPolicyWithoutLeakingTheAddress() {
+        URI target = URI.create("https://example.org/");
+        var missing = new QtPluginDns(
+                uri -> {
+                    throw new java.net.UnknownHostException("private-value");
+                },
+                (host, budget) -> fail());
+        var unknown = assertThrows(
+                IOException.class, () -> QtPluginCatalog.fetch(target, Duration.ofSeconds(1), missing::resolve));
+        assertTrue(unknown.getMessage().contains("域名解析失败"));
+        assertFalse(unknown.getMessage().contains("private-value"));
+        var restricted = new QtPluginDns(
+                uri -> {
+                    throw new IOException("private-value");
+                },
+                (host, budget) -> fail());
+        var denied = assertThrows(
+                IOException.class, () -> QtPluginCatalog.fetch(target, Duration.ofSeconds(1), restricted::resolve));
+        assertTrue(denied.getMessage().contains("未通过公网校验"));
+        assertFalse(denied.getMessage().contains("private-value"));
+    }
+
+    @Test
     void productionPolicyOnlyAcceptsHttpsWithPublicAddresses() {
         for (String address : new String[] {
             "http://example.org/",
@@ -83,7 +106,9 @@ class QtPluginCatalogHttpTest {
             "https://user@example.org/",
             "https://example.org:8000/"
         }) {
-            assertThrows(IOException.class, () -> QtPluginCatalog.approve(URI.create(address)));
+            var resolver = new QtPluginDns(uri -> InetAddress.getAllByName(uri.getHost()), (host, budget) -> fail());
+            assertThrows(
+                    IOException.class, () -> resolver.resolve(URI.create(address), System.nanoTime() + 1_000_000_000L));
         }
     }
 }
