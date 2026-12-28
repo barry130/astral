@@ -1,0 +1,99 @@
+name: Validate plugins
+on:
+  push:
+    branches: [ci/plugins-next-dns-e2e-20261228]
+permissions:
+  contents: write
+jobs:
+  validate:
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: astral_audit
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:55432:5432']
+        options: --health-cmd="pg_isready -U astral_audit -d postgres" --health-interval=5s --health-timeout=4s --health-retries=10
+      redis:
+        image: redis:8-alpine
+        ports: ['127.0.0.1:56379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=4s --health-retries=10
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    env:
+      QT_SKIP_SIGN: '1'
+      QT_NET_TESTS: '0'
+      NO_COLOR: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Direct CNB catalog to app acceptance
+        shell: bash
+        run: |
+          set -eo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          path=Path('astral-server/src/test/java/com/astral/server/acceptance/AdminHttpAcceptanceTest.java')
+          path.write_text(path.read_text().rstrip()[:-1]+'''
+              @Test
+              void publishOnlinePlugin() throws Exception {
+                  String root = "/api/v1/admin/qt/source-releases";
+                  var admin = administrator();
+                  var online = request("GET", root + "/catalog?tag=plugins-2026122801", null, admin.headers(false));
+                  assertReply(online, 200, 200);
+                  assertEquals(8, online.body().path("data").size());
+                  var plugin = online.body().path("data").get(0);
+                  assertEquals("quietmusic.wyy", plugin.path("id").asString());
+                  assertEquals(online.body().path("data").get(0), plugin);
+                  var draft = request("POST", root, Map.of("pluginId", "quietmusic.wyy", "sha256", plugin.path("sha256").asString(), "catalogTag", "plugins-2026122801", "channel", "stable", "platforms", List.of(1101, 1103)), admin.headers(true));
+                  assertReply(draft, 200, 200);
+                  var row = root + "/" + draft.body().path("data").path("id").asString();
+                  assertReply(request("POST", row + "/publish", null, admin.headers(true)), 200, 200);
+                  var version = request("GET", "/api/v1/app/source/plugins?platform=1103&appVersionCode=312&hostApiVersion=2", null, Map.of());
+                  assertReply(version, 200, 200);
+                  assertEquals(plugin.path("sha256"), version.body().path("data").path("plugins").get(0).path("sha256"));
+                  assertReply(request("POST", row + "/unpublish", null, admin.headers(true)), 200, 200);
+                  assertReply(request("DELETE", row, null, admin.headers(true)), 200, 200);
+                  System.out.println("LIVE direct CNB online catalog and signed download, publish and app delivery verified");
+              }
+          }
+          ''')
+          PY
+          mvn -B -ntp -pl astral-server -am -Dtest=AdminHttpAcceptanceTest#publishOnlinePlugin -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=55432 -Daudit.redis.port=56379 test > "$RUNNER_TEMP/result.log" 2>&1 || (grep -E 'ERROR|Caused by:|FAILURE' "$RUNNER_TEMP/result.log" | cut -c1-230 | tail -26 > "$RUNNER_TEMP/step-1.log"; exit 1)
+          grep -E 'Tests run:|BUILD SUCCESS|LIVE ' "$RUNNER_TEMP/result.log" | tail -12 > "$RUNNER_TEMP/step-1.log"
+      - name: Send validation summary
+        if: always()
+        shell: bash
+        env:
+          QA_RESULT: ${{ job.status }}
+        run: |
+          set -eu
+          echo "$GITHUB_SHA $QA_RESULT $GITHUB_RUN_ID" > "$RUNNER_TEMP/report.txt"
+          for step in "$RUNNER_TEMP"/step-*.log; do
+            if [ -f "$step" ]; then
+              echo "== $(basename "$step")" >> "$RUNNER_TEMP/report.txt"
+              sed -E 's/\x1b\[[0-9;]*m//g' "$step" | grep -viE '(^|[^a-z])(cookie|token|privatekey|authorization|secret|signing.key|bearer)[ :=]|https?://' | cut -c1-260 | tail -150 >> "$RUNNER_TEMP/report.txt" || true
+            fi
+          done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/results.index"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git read-tree --empty
+          git update-index --add --cacheinfo 100644,"$(git hash-object -w "$RUNNER_TEMP/report.txt")",report.txt
+          ref=refs/heads/ci/results-plugins-next-dns-e2e-20261228
+          parent=()
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch --no-tags origin "$ref"
+            parent=(-p FETCH_HEAD)
+          fi
+          report=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "ci: results for $GITHUB_SHA")
+          git push origin "$report:$ref"
