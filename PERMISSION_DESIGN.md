@@ -161,8 +161,8 @@ Controller 方法/类
 | stable 3 > beta 2 | 收到 stable 3 | 收到 **stable 3**（不是更低的 beta 2） |
 | 只有 stable | 收到 stable | 收到 stable |
 
-音源包 manifest 同理（`QtSourceService#buildManifest`）：不可见渠道的 release **视同不存在**，
-包括其坏包回退信号也不可见；ETag 计算混入可见集合，登录态变化不会命中错误的 304 缓存。
+平台插件目录（`QtSourceService#buildManifest`）只返回请求设备可见的版本和撤销记录，响应以 ETag 和 `Vary: satoken` 隔离用户可见范围。
+用户偏好 `/app/user/plugin-routes` 分别使用 `user:profile:view` 与 `user:profile:edit`，用户标识取自当前会话。
 
 **扩展性**：新增一个渠道（如 `rc`）只需登记一条权限 `qt:update:channel:rc`，
 框架与业务代码都不用改（可见集合自动包含它，超管自动获得）。

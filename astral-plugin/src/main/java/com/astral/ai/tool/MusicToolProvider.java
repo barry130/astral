@@ -22,7 +22,7 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * 音乐助手工具集（设计文档 §6.3）。
  *
- * <p>这些工具都<b>不访问任何音乐平台接口</b>：真正的搜索由客户端音源包/音源脚本完成。
+ * <p>这些工具都<b>不访问任何音乐平台接口</b>：真正的搜索由客户端音乐平台插件完成。
  * 服务端只做两件事——把模型的自然语言意图翻译成结构化的 {@code MusicSearchPlan}
  * 交给客户端执行，以及把客户端回传的候选集整理成模型可读的排行素材。</p>
  *
@@ -371,7 +371,7 @@ public class MusicToolProvider implements AiToolProvider {
      * 真实搜索只能在客户端做，客户端因此在<b>发请求之前</b>就用同一句自然语言做了本地多音源搜索，
      * 并把结果放在上下文的 {@code musicCandidates} 里一起上报。所以这里如果能取到候选，
      * 就直接把候选整理成模型可读的素材返回，让模型在这一轮就能排序、写推荐理由；
-     * 取不到候选（例如用户没装音源包）才退回 NEED_CLIENT，把搜索计划交还客户端下一轮补数据。</p>
+     * 取不到候选（例如用户没装音乐平台插件）才退回 NEED_CLIENT，把搜索计划交还客户端下一轮补数据。</p>
      */
     private AiToolResult planResult(AiToolContext context, String defaultIntent, String summary) {
         List<String> requested = context.argList("sources");
@@ -415,7 +415,7 @@ public class MusicToolProvider implements AiToolProvider {
         ArrayNode candidateArray = payload.putArray("candidates");
         StringBuilder readable = new StringBuilder("客户端已回传 ")
                 .append(candidates.size())
-                .append(" 首候选歌曲（来源：客户端音源包）。")
+                .append(" 首候选歌曲（来源：客户端音乐平台插件）。")
                 .append("注意：候选池是客户端在用户发消息前按其原话预先搜索好的**固定一批**，")
                 .append("与你传的 keywords/filters 无关——换关键词、换音源再搜也只会拿到同一批，不要再调用任何搜索工具。")
                 .append("请**立即**从下列候选中挑选并按输出格式作答；如果用户要「再来点/更多」，"
