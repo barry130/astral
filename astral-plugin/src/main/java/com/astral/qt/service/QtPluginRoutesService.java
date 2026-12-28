@@ -19,16 +19,37 @@ public class QtPluginRoutesService {
     private static final int MAX_BYTES = 64 * 1024;
     private static final Map<String, Set<String>> LINES = Map.of(
             "wyy", Set.of("official:wyy", "wyy-nianxin", "wyy-bileizhen"),
-            "qq", Set.of("official:qq", "qq-vkeys-flac", "qq-vkeys-hires", "qq-tang", "qq-vkeys-128", "qq-xunhuisi", "qq-vkeys-320"),
+            "qq",
+                    Set.of(
+                            "official:qq",
+                            "qq-vkeys-flac",
+                            "qq-vkeys-hires",
+                            "qq-tang",
+                            "qq-vkeys-128",
+                            "qq-xunhuisi",
+                            "qq-vkeys-320"),
             "kw", Set.of("official:kw", "kw-core", "kw-mobile"),
             "kg", Set.of("official:kg", "kg-xinghai", "kg-core"),
             "bili", Set.of("official:bili", "bili-core"),
             "migu", Set.of("migu-core"),
             "bd", Set.of("bd-core"),
             "qs", Set.of("qs-molan", "qs-core"));
-    private static final Set<String> QUALITY = Set.of("128", "320", "flac", "flac24bit", "standard", "higher", "exhigh", "lossless", "hires", "jyeffect", "jymaster", "Q000", "AI00");
-    private static final Set<String> DATA = Set.of(
-            "search", "artist", "album", "charts", "hotWords", "latest", "playlists", "lyric", "cover");
+    private static final Set<String> QUALITY = Set.of(
+            "128",
+            "320",
+            "flac",
+            "flac24bit",
+            "standard",
+            "higher",
+            "exhigh",
+            "lossless",
+            "hires",
+            "jyeffect",
+            "jymaster",
+            "Q000",
+            "AI00");
+    private static final Set<String> DATA =
+            Set.of("search", "artist", "album", "charts", "hotWords", "latest", "playlists", "lyric", "cover");
     private static final Set<String> PURPOSE = Set.of("play", "download", "preload");
     private static final Set<String> STRATEGIES = Set.of("original", "quality", "strict", "custom");
 
@@ -47,10 +68,15 @@ public class QtPluginRoutesService {
 
     @Transactional(rollbackFor = Exception.class)
     public Settings write(long userId, JsonNode request) {
-        require(request.isObject() && request.size() == 3 && request.path("schema").isIntegralNumber()
-                && request.path("schema").canConvertToInt() && request.path("schema").asInt() == 1);
+        require(request.isObject()
+                && request.size() == 3
+                && request.path("schema").isIntegralNumber()
+                && request.path("schema").canConvertToInt()
+                && request.path("schema").asInt() == 1);
         JsonNode stamp = request.path("revision");
-        require(stamp.isIntegralNumber() && stamp.canConvertToLong() && stamp.asLong() >= 0
+        require(stamp.isIntegralNumber()
+                && stamp.canConvertToLong()
+                && stamp.asLong() >= 0
                 && stamp.asLong() < 9_007_199_254_740_991L);
         JsonNode changes = request.path("routes");
         validate(changes);
@@ -76,7 +102,9 @@ public class QtPluginRoutesService {
     }
 
     private void validate(JsonNode routes) {
-        require(routes.isObject() && routes.size() <= LINES.size() && json.writeValueAsBytes(routes).length <= MAX_BYTES);
+        require(routes.isObject()
+                && routes.size() <= LINES.size()
+                && json.writeValueAsBytes(routes).length <= MAX_BYTES);
         for (var entry : routes.properties()) {
             String platform = entry.getKey();
             var rule = entry.getValue();
@@ -105,7 +133,8 @@ public class QtPluginRoutesService {
                 case "byQuality" -> require(QUALITY.contains(name));
                 case "byPurpose" -> {
                     String[] parts = name.split(":", -1);
-                    require(PURPOSE.contains(parts[0]) && (parts.length == 1 || (parts.length == 2 && QUALITY.contains(parts[1]))));
+                    require(PURPOSE.contains(parts[0])
+                            && (parts.length == 1 || (parts.length == 2 && QUALITY.contains(parts[1]))));
                 }
                 case "dataOrder" -> require(name.equals("lyric") || name.equals("cover"));
                 default -> throw new QtException("未知的优先级类型");
@@ -125,13 +154,18 @@ public class QtPluginRoutesService {
     private static void references(String platform, JsonNode rows, boolean fallback) {
         require(rows.isArray() && rows.size() <= 128);
         for (JsonNode row : rows) {
-            require(row.isObject() && row.path("platform").isString() && row.path("lineId").isString());
+            require(row.isObject()
+                    && row.path("platform").isString()
+                    && row.path("lineId").isString());
             String target = row.path("platform").asString();
-            require(LINES.containsKey(target) && LINES.get(target).contains(row.path("lineId").asString()));
+            require(LINES.containsKey(target)
+                    && LINES.get(target).contains(row.path("lineId").asString()));
             require(!fallback || !target.equals(platform));
             require(target.equals(platform) || (!target.equals("bili") && !platform.equals("bili")));
             if (row.has("quality")) {
-                require(!fallback && row.size() == 3 && row.path("quality").isString()
+                require(!fallback
+                        && row.size() == 3
+                        && row.path("quality").isString()
                         && QUALITY.contains(row.path("quality").asString()));
             } else {
                 require(row.size() == 2);

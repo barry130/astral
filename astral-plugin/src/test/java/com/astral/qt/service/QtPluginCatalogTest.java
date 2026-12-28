@@ -41,23 +41,27 @@ class QtPluginCatalogTest {
         String sig = Base64.getEncoder().encodeToString(signature.sign());
         byte[] bytes = (content + "/*__QT_SIGN__{\"alg\":\"ed25519\",\"sig\":\"" + sig + "\"}*/\n")
                 .getBytes(StandardCharsets.UTF_8);
-        String hash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        String hash =
+                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         String url = QtPluginCatalog.BASE + TAG + "/quietmusic.wyy.qtplugin";
         row.put("url", url);
         row.put("sha256", hash);
         row.put("size", bytes.length);
         var catalog = new QtPluginCatalog(mapper, signer.getPublic(), uri -> {
-            if (uri.toString().equals(QtPluginCatalog.BASE + TAG + "/plugins.json")) return mapper.writeValueAsBytes(data);
+            if (uri.toString().equals(QtPluginCatalog.BASE + TAG + "/plugins.json"))
+                return mapper.writeValueAsBytes(data);
             assertEquals(url, uri.toString());
             return bytes;
         });
-        assertEquals("quietmusic.wyy", catalog.verified(TAG, "quietmusic.wyy", hash).id());
+        assertEquals(
+                "quietmusic.wyy", catalog.verified(TAG, "quietmusic.wyy", hash).id());
         assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.wyy", "a".repeat(64)));
         row.put("name", "目录被修改");
         assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.wyy", hash));
         row.put("name", "网易云音乐");
         bytes[content.indexOf("var") - 20] ^= 1;
-        String modified = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        String modified =
+                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         row.put("sha256", modified);
         assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.wyy", modified));
         row.put("url", "https://example.org/quietmusic.wyy.qtplugin");
@@ -67,10 +71,10 @@ class QtPluginCatalogTest {
     @Test
     void malformedTagsNeverReachTransportAndInvalidCatalogsCannotBeImported() throws Exception {
         var catalog = new QtPluginCatalog(mapper, null, uri -> fail("unexpected network"));
-        for (String tag : new String[]{null, "", "plugins-1", "https://example.org", "../latest", TAG + "/x"}) {
+        for (String tag : new String[] {null, "", "plugins-1", "https://example.org", "../latest", TAG + "/x"}) {
             assertThrows(QtException.class, () -> catalog.list(tag));
         }
-        for (String text : new String[]{"{}", "{\"schema\":3}", "[]", "{\"schema\":4,\"hostApiVersion\":1}"}) {
+        for (String text : new String[] {"{}", "{\"schema\":3}", "[]", "{\"schema\":4,\"hostApiVersion\":1}"}) {
             assertThrows(QtException.class, () -> catalog.parse(mapper.readTree(text), TAG));
         }
         assertNotNull(new QtPluginCatalog(mapper));

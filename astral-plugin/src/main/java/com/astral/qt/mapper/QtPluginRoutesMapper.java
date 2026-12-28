@@ -20,7 +20,8 @@ public interface QtPluginRoutesMapper {
     @Options(useCache = false, flushCache = Options.FlushCachePolicy.TRUE)
     Long lockActiveUser(@Param("uid") long uid);
 
-    @Insert("INSERT INTO qt_plugin_routes (uid, revision, routes) VALUES (#{uid}, 1, #{routes}) ON CONFLICT (uid) DO NOTHING")
+    @Insert(
+            "INSERT INTO qt_plugin_routes (uid, revision, routes) VALUES (#{uid}, 1, #{routes}) ON CONFLICT (uid) DO NOTHING")
     int create(@Param("uid") long uid, @Param("routes") String routes);
 
     @Update("""
