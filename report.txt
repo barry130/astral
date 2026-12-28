@@ -1,18 +1,18 @@
-28a925adb8ca9a92a5f5b0f0e722a62d5a140202 success 52241860318
+6831157b3a0a0e707a00a641f4f7b514f3259cb5 success 52243435217
 == step-1.log
 
-added 342 packages in 14s
+added 342 packages in 13s
 
-added 29 packages in 2s
-✔ new row confirmation remains reachable after the editor closes without a page reload (187.688741ms)
-✔ new row more-actions menu remains usable after an unrelated editor closes (54.399487ms)
-✔ a select outside a closing editor keeps its options selectable (48.220881ms)
-✔ an input-anchored autocomplete outside an editor remains connected after closing it (34.474218ms)
-✔ nested dialog confirmation portals into its own dialog and works after reopening (98.625894ms)
-✔ drawer selection stays inside the scroll-lock subtree on every open (80.355479ms)
-✔ dialog content continues forwarding object refs and callback-ref cleanup (26.381188ms)
-✔ the real source release page creates, publishes, edits and withdraws without reloading (872.512081ms)
-✔ the real system configuration page can confirm deletion directly after creation (424.809568ms)
+added 29 packages in 1s
+✔ new row confirmation remains reachable after the editor closes without a page reload (181.230113ms)
+✔ new row more-actions menu remains usable after an unrelated editor closes (55.351267ms)
+✔ a select outside a closing editor keeps its options selectable (49.052536ms)
+✔ an input-anchored autocomplete outside an editor remains connected after closing it (34.393726ms)
+✔ nested dialog confirmation portals into its own dialog and works after reopening (100.136199ms)
+✔ drawer selection stays inside the scroll-lock subtree on every open (80.709978ms)
+✔ dialog content continues forwarding object refs and callback-ref cleanup (27.146365ms)
+✔ the real source release page creates, publishes, edits and withdraws without reloading (917.774699ms)
+✔ the real system configuration page can confirm deletion directly after creation (469.633787ms)
 ℹ tests 9
 ℹ suites 0
 ℹ pass 9
@@ -20,116 +20,28 @@ added 29 packages in 2s
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3143.86517
+ℹ duration_ms 3138.090887
 == step-2.log
 
 > astral-front@1.0.0 lint
 > eslint src/
 
-
-/home/runner/work/astral/astral/astral-front/src/app/dashboard/qt/SourceReleasesTab.tsx
-  85:28  warning  The ref value 'listSeq.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'listSeq.current' to a variable inside the effect, and use that variable in the clean
-  93:45  warning  The ref value 'dialogSeq.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'dialogSeq.current' to a variable inside the effect, and use that variable in the c
-  93:67  warning  The ref value 'previewSeq.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'previewSeq.current' to a variable inside the effect, and use that variable in the
-
-✖ 3 problems (0 errors, 3 warnings)
-
-
-> astral-front@1.0.0 build
-> next build
-
-▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.js took 18ms
-Warning: Custom Cache-Control headers detected for the following routes:
-  - /_next/static/:path*
-
-Setting a custom Cache-Control header can break Next.js development behavior.
-
-  Creating an optimized production build ...
-✓ Compiled successfully in 8.8s
-  Running TypeScript ...
-  Finished TypeScript in 11.9s ...
-  Collecting page data using 3 workers ...
-  Generating static pages using 3 workers (0/50) ...
-  Generating static pages using 3 workers (12/50) 
-  Generating static pages using 3 workers (24/50) 
-  Generating static pages using 3 workers (37/50) 
-✓ Generating static pages using 3 workers (50/50) in 862ms
-  Finalizing page optimization ...
-
-Route (app)
-┌ ○ /
-├ ○ /_not-found
-├ ○ /403
-├ ○ /dashboard
-├ ○ /dashboard/alert
-├ ○ /dashboard/cms
-├ ○ /dashboard/cms/category
-├ ○ /dashboard/cms/comment
-├ ○ /dashboard/cms/page
-├ ƒ /dashboard/cms/page/[id]
-├ ○ /dashboard/cms/page/new
-├ ○ /dashboard/cms/post
-├ ƒ /dashboard/cms/post/[id]
-├ ○ /dashboard/cms/post/new
-├ ○ /dashboard/cms/setting
-├ ○ /dashboard/cms/share
-├ ○ /dashboard/cms/tag
-├ ○ /dashboard/config
-├ ○ /dashboard/feedback
-├ ○ /dashboard/job
-├ ○ /dashboard/log
-├ ○ /dashboard/plugin
-├ ○ /dashboard/plugin/ai
-├ ○ /dashboard/plugin/ai/assistant
-├ ○ /dashboard/plugin/ai/qa
-├ ○ /dashboard/plugin/checkin
-├ ○ /dashboard/plugin/storage
-├ ○ /dashboard/profile
-├ ○ /dashboard/qt
-├ ○ /dashboard/qt/recommendations
-├ ○ /dashboard/sequence
-├ ○ /dashboard/statistics
-├ ○ /dashboard/system/config
-├ ○ /dashboard/system/dict
-├ ○ /dashboard/system/mail
-├ ○ /dashboard/system/mail/account
-├ ○ /dashboard/system/mail/message-template
-├ ○ /dashboard/system/mail/notify-rule
-├ ○ /dashboard/system/mail/sms-provider
-├ ○ /dashboard/system/menu
-├ ○ /dashboard/system/message/statistics
-├ ○ /dashboard/system/permission
-├ ○ /dashboard/system/role
-├ ○ /dashboard/system/table-schema
-├ ○ /dashboard/system/token
-├ ○ /dashboard/system/user
-├ ○ /files
-├ ○ /icon.svg
-├ ○ /imgbed
-├ ○ /lightlisten
-└ ○ /login
-
-
-○  (Static)   prerendered as static content
-ƒ  (Dynamic)  server-rendered on demand
-
 == step-3.log
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.351 s -- in com.astral.plugin.core.PluginIsolationTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.266 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.225 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.072 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.175 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.108 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.568 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.197 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.430 s -- in com.astral.qt.service.QtDakaPersistenceTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.236 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
-[INFO] Tests run: 55, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.70 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.100 s -- in com.astral.plugin.core.PluginIsolationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.187 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.222 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.073 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.484 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.194 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.397 s -- in com.astral.qt.service.QtDakaPersistenceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.265 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.90 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 [INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.70 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.90 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
