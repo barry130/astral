@@ -1,0 +1,6 @@
+b0570afb06d99359175603e69ca51ee352273637 success 52305706008
+== step-1.log
+LIVE protected routes and signed file draft, publish and app delivery verified
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 23.99 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
