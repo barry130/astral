@@ -1,0 +1,6 @@
+4c810ff0e30efc0b469fc92ddac524af4e83f4e3 success 52314469388
+== step-1.log
+LIVE direct CNB online catalog and signed download, publish and app delivery verified
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 21.42 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
