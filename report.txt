@@ -1,4 +1,4 @@
-d63edfd86481d9d0ced1d73dd80893f93e2006a5 failure 52266802660
+e3bedf602334596194143a0aaff96a71fe03ff25 failure 52269080223
 == step-1.log
 [INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
@@ -8,29 +8,99 @@ d63edfd86481d9d0ced1d73dd80893f93e2006a5 failure 52266802660
 [INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
 [INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.227 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.212 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.231 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.209 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.146 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
 [INFO] Tests run: 972, Failures: 0, Errors: 0, Skipped: 8
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.57 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.76 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 [INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.57 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 20.76 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
 == step-2.log
 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
 WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
 WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
 WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
-[ERROR]          ········assertEquals(Map.of("quietmusic.wyy",·List.of(9L)),·result.revokedVersions());
-[ERROR]          ········var·revoked·=·result.revokedVersions();
-[ERROR]         -········assertThrows(UnsupportedOperationException.class,·()·->·revoked.get("quietmusic.wyy").clear());
+[INFO] -----------------------< com.astral:astral-job >------------------------
+[INFO] Building astral-job 1.0.0                                         [8/13]
+[INFO]   from astral-job/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-job ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 69 files clean - 0 needs changes to be clean, 69 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ----------------------< com.astral:astral-system >----------------------
+[INFO] Building astral-system 1.0.0                                      [9/13]
+[INFO]   from astral-system/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-system ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 122 files clean - 0 needs changes to be clean, 122 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ---------------------< com.astral:astral-monitor >----------------------
+[INFO] Building astral-monitor 1.0.0                                    [10/13]
+[INFO]   from astral-monitor/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-monitor ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 46 files clean - 0 needs changes to be clean, 46 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ---------------------< com.astral:astral-sequence >---------------------
+[INFO] Building astral-sequence 1.0.0                                   [11/13]
+[INFO]   from astral-sequence/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-sequence ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 35 files clean - 0 needs changes to be clean, 35 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ----------------------< com.astral:astral-plugin >----------------------
+[INFO] Building astral-plugin 1.0.0                                     [12/13]
+[INFO]   from astral-plugin/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-plugin ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 558 files clean - 1 needs changes to be clean, 557 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for astral 1.0.0:
+[INFO] 
+[INFO] astral-server ...................................... SKIPPED
+[INFO] astral ............................................. SUCCESS [  1.511 s]
+[INFO] astral-common ...................................... SUCCESS [  0.754 s]
+[INFO] astral-schema ...................................... SUCCESS [  0.342 s]
+[INFO] astral-dao ......................................... SUCCESS [  0.314 s]
+[INFO] astral-log ......................................... SUCCESS [  0.066 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.027 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.293 s]
+[INFO] astral-job ......................................... SUCCESS [  1.487 s]
+[INFO] astral-system ...................................... SUCCESS [  0.762 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.217 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.146 s]
+[ERROR] astral-plugin ...................................... FAILURE [  3.098 s]
+[INFO] ------------------------------------------------------------------------
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  9.901 s
+[INFO] Finished at: 2026-12-28T09:54:02Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal com.diffplug.spotless:spotless-maven-plugin:2.44.3:check (default-cli) on project astral-plugin: The following files had format violations:
+[ERROR]     src/test/java/com/astral/qt/service/QtSourceServiceAdmissionTest.java
+[ERROR]         @@ -122,7 +122,9 @@
+[ERROR]          ········assertThrows(UnsupportedOperationException.class,·()·->·result.plugins().clear());
+[ERROR]          ········var·plugin·=·result.plugins().getLast();
+[ERROR]          ········assertThrows(UnsupportedOperationException.class,·()·->·plugin.systems().clear());
+[ERROR]         -········assertThrows(UnsupportedOperationException.class,·()·->·plugin.revokedVersions().clear());
 [ERROR]         +········assertThrows(
 [ERROR]         +················UnsupportedOperationException.class,
-[ERROR]         +················()·->·revoked.get("quietmusic.wyy").clear());
-[ERROR]          ········assertThrows(UnsupportedOperationException.class,·revoked::clear);
+[ERROR]         +················()·->·plugin.revokedVersions().clear());
 [ERROR]          ····}
 [ERROR]          
+[ERROR]          ····@Test
 [ERROR] Run 'mvn spotless:apply' to fix these violations.
 [ERROR] -> [Help 1]
 [ERROR] 
@@ -43,13 +113,13 @@ WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
 [ERROR]   mvn <args> -rf :astral-plugin
 == step-3.log
 
-added 342 packages in 14s
+added 342 packages in 8s
 
 added 29 packages in 1s
-✔ unavailable storage still follows the system until a user makes an explicit choice (9.280445ms)
-✔ preferences synchronize across tabs and removing them restores system following (6.16459ms)
-✔ the last unsubscribe removes shared native media and storage listeners (5.223948ms)
-✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (144.484797ms)
+✔ unavailable storage still follows the system until a user makes an explicit choice (12.45773ms)
+✔ preferences synchronize across tabs and removing them restores system following (5.949548ms)
+✔ the last unsubscribe removes shared native media and storage listeners (5.137577ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (122.193237ms)
 ℹ tests 282
 ℹ suites 0
 ℹ pass 282
@@ -57,7 +127,7 @@ added 29 packages in 1s
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 71950.577275
+ℹ duration_ms 62962.21318
 == step-4.log
 
 > astral-front@1.0.0 lint
@@ -74,22 +144,22 @@ All matched files use Prettier code style!
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.js took 13ms
+✓ Running next.config.js took 11ms
 Warning: Custom Cache-Control headers detected for the following routes:
   - /_next/static/:path*
 
 Setting a custom Cache-Control header can break Next.js development behavior.
 
   Creating an optimized production build ...
-✓ Compiled successfully in 7.1s
+✓ Compiled successfully in 5.8s
   Running TypeScript ...
-  Finished TypeScript in 9.3s ...
+  Finished TypeScript in 7.7s ...
   Collecting page data using 3 workers ...
   Generating static pages using 3 workers (0/50) ...
   Generating static pages using 3 workers (12/50) 
   Generating static pages using 3 workers (24/50) 
   Generating static pages using 3 workers (37/50) 
-✓ Generating static pages using 3 workers (50/50) in 638ms
+✓ Generating static pages using 3 workers (50/50) in 590ms
   Finalizing page optimization ...
 
 Route (app)
