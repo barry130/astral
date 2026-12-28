@@ -43,7 +43,9 @@ jobs:
           set -o pipefail
           (
             set -e
-            mvn -B -ntp -Daudit.postgres.port=55432 -Daudit.redis.port=56379 install > "$RUNNER_TEMP/acceptance.log" 2>&1 || {
+            chrome=$(command -v google-chrome)
+            test -x "$chrome"
+            xvfb-run -a mvn -B -ntp "-Daudit.chrome.executable=$chrome" -Daudit.postgres.port=55432 -Daudit.redis.port=56379 install > "$RUNNER_TEMP/acceptance.log" 2>&1 || {
               grep -E '^\[ERROR\]|Caused by:|AssertionFailedError|Flyway|Exception|FAILURE|QtSource|QtPlugin' "$RUNNER_TEMP/acceptance.log" | grep -viE 'password|credential|secret|key=|cookie|satoken|authorization|bearer|token=|\.local\.' | tail -65
               exit 1
             }
@@ -70,7 +72,7 @@ jobs:
                     loc = bug.find('SourceLine')
                     if loc is not None and loc.get('sourcefile') in ["QtSourceRelease.java","QtSourceReport.java","QtSourceReleaseMapper.java","QtSourceArtifactVo.java","QtPluginEntry.java","QtSourceManifestVo.java","QtSourceReportDto.java","QtSourceReleaseCreateDto.java","QtSourceReleaseVo.java","QtPluginCatalog.java","QtPackHeaderProbe.java","QtSourceService.java","QtAppController.java","QtAdminController.java","PluginIsolationTest.java","QtPlugin.java","QtSourceServiceAdmissionTest.java","QtSourceServiceReportTest.java","QtPluginCatalogTest.java","QtPluginCatalogHttpTest.java","QtPackHeaderProbeHttpTest.java","QtPackHeaderProbeTest.java","MusicToolProvider.java","DataScopeResolver.java","AdminHttpAcceptanceTest.java","QtPluginRoutesMapper.java","QtPluginRoutesService.java","QtAppUserController.java","QtUserService.java","AiMcpServerServiceHeadersTest.java"]:
                         print(loc.get('sourcefile'), loc.get('start'),bug.get('type'),bug.get('priority'))
-            PY
+          PY
           ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
       - name: Check 3
         if: ${{ !cancelled() }}
