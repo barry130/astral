@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -312,7 +313,7 @@ public final class BoundedHttpTransport {
     private static InetAddress[] approveBefore(URI target, TargetPolicy policy, long expiresAt) throws IOException {
         var resolution = RESOLVERS.submit(() -> {
             if (!RESOLVER_SLOTS.tryAcquire()) {
-                throw new IOException("HTTP 地址解析繁忙");
+                throw new RejectedExecutionException();
             }
             try {
                 return policy.approve(target).clone();
@@ -328,6 +329,8 @@ public final class BoundedHttpTransport {
             Thread.currentThread().interrupt();
             throw new IOException("HTTP 请求已中断");
         } catch (ExecutionException e) {
+            if (e.getCause() instanceof RejectedExecutionException) throw new IOException("HTTP 地址解析繁忙");
+            if (e.getCause() instanceof UnknownHostException) throw new IOException("HTTP 域名解析失败");
             throw new IOException("HTTP 目标地址未获批准或无法解析");
         } finally {
             resolution.cancel(true);

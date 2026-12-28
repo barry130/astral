@@ -1,0 +1,74 @@
+name: Validate plugins
+on:
+  push:
+    branches: [ci/plugins-next-cnb-online-20261228]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    env:
+      QT_SKIP_SIGN: '1'
+      QT_NET_TESTS: '0'
+      NO_COLOR: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Verify
+        shell: bash
+        run: |
+          set -o pipefail
+          (
+            set -e
+            mvn -B -ntp -pl astral-plugin -am -Dtest=CnbCatalogProbeTest,QtPluginCatalogTest,QtPluginCatalogHttpTest,QtPluginDnsTest,BoundedHttpTransportTest -Dsurefire.failIfNoSpecifiedTests=false test > "$RUNNER_TEMP/ci-build.log" 2>&1 || { grep -E 'ERROR|Caused by:|FAILURE' "$RUNNER_TEMP/ci-build.log" | tail -28; exit 1; }
+            grep -E 'Tests run:|BUILD SUCCESS' "$RUNNER_TEMP/ci-build.log" | tail -12
+            docker pull -q eclipse-temurin:25-jre-alpine
+            printf '%s\n' '127.0.0.1 localhost' > .ci-empty
+            printf '%s\n' '127.0.0.1 localhost' '198.18.2.1 cnb.cool' '198.18.2.2 asset.cnb.cool' > .ci-reserved
+            printf '%s\n' '127.0.0.1 localhost' '198.18.2.1 cnb.cool' '114.117.137.126 cnb.cool' '198.18.2.2 asset.cnb.cool' > .ci-mixed
+            runprobe() {
+              local mode=$1
+              shift
+              docker run --rm -v "$GITHUB_WORKSPACE:$GITHUB_WORKSPACE:ro" -v "$HOME/.m2:$HOME/.m2:ro" -w "$GITHUB_WORKSPACE" eclipse-temurin:25-jre-alpine java "$@" -cp "$(cat ci-runtime-cp)" com.astral.qt.service.CnbCatalogProbeTest "$mode"
+            }
+            runprobe all
+            runprobe empty -Djdk.net.hosts.file=.ci-empty
+            runprobe reserved -Djdk.net.hosts.file=.ci-reserved
+            runprobe mixed -Djdk.net.hosts.file=.ci-mixed
+          ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
+      - name: Send validation summary
+        if: always()
+        shell: bash
+        env:
+          QA_RESULT: ${{ job.status }}
+        run: |
+          set -eu
+          echo "$GITHUB_SHA $QA_RESULT $GITHUB_RUN_ID" > "$RUNNER_TEMP/report.txt"
+          for step in "$RUNNER_TEMP"/step-*.log; do
+            if [ -f "$step" ]; then
+              echo "== $(basename "$step")" >> "$RUNNER_TEMP/report.txt"
+              sed -E 's/\x1b\[[0-9;]*m//g' "$step" | grep -viE '(^|[^a-z])(cookie|token|privatekey|authorization|secret|signing.key|bearer)[ :=]|https?://' | cut -c1-260 | tail -150 >> "$RUNNER_TEMP/report.txt" || true
+            fi
+          done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/results.index"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git read-tree --empty
+          git update-index --add --cacheinfo 100644,"$(git hash-object -w "$RUNNER_TEMP/report.txt")",report.txt
+          ref=refs/heads/ci/results-plugins-next-cnb-online-20261228
+          parent=()
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch --no-tags origin "$ref"
+            parent=(-p FETCH_HEAD)
+          fi
+          report=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "ci: results for $GITHUB_SHA")
+          git push origin "$report:$ref"

@@ -1,7 +1,6 @@
 package com.astral.qt.service;
 
 import com.astral.common.http.BoundedHttpTransport;
-import com.astral.common.http.NetworkAddresses;
 import com.astral.qt.common.QtException;
 import com.astral.qt.dto.vo.QtPluginEntry;
 import com.astral.qt.entity.QtSourceRelease;
@@ -47,7 +46,7 @@ public class QtPluginCatalog {
 
     @Autowired
     public QtPluginCatalog(ObjectMapper mapper) throws GeneralSecurityException {
-        this(mapper, publicKey(), uri -> fetch(uri, Duration.ofSeconds(15), QtPluginCatalog::approve));
+        this(mapper, publicKey(), uri -> fetch(uri, Duration.ofSeconds(15), new QtPluginDns(mapper)::resolve));
     }
 
     QtPluginCatalog(ObjectMapper mapper, PublicKey signer, Download download) {
@@ -63,31 +62,20 @@ public class QtPluginCatalog {
         return KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(key));
     }
 
-    static InetAddress[] approve(URI target) throws IOException {
-        if (!"https".equalsIgnoreCase(target.getScheme())
-                || target.getHost() == null
-                || target.getUserInfo() != null
-                || target.getFragment() != null
-                || (target.getPort() != -1 && target.getPort() != 443)) {
-            throw new IOException("插件地址必须使用 HTTPS");
-        }
-        InetAddress[] addresses = InetAddress.getAllByName(target.getHost());
-        for (InetAddress address : addresses) {
-            if (NetworkAddresses.isMetadata(address) || !NetworkAddresses.isPublic(address)) {
-                throw new IOException("插件下载地址无效");
-            }
-        }
-        return addresses;
+    @FunctionalInterface
+    interface Resolver {
+        InetAddress[] resolve(URI target, long deadline) throws IOException;
     }
 
-    static byte[] fetch(URI initial, Duration budget, BoundedHttpTransport.TargetPolicy policy) throws IOException {
+    static byte[] fetch(URI initial, Duration budget, Resolver resolver) throws IOException {
         URI target = initial;
         long deadline = System.nanoTime() + budget.toNanos();
         for (int hop = 0; hop <= 5; hop++) {
-            long remaining = deadline - System.nanoTime();
-            if (remaining <= 0) throw new IOException("插件下载超时");
             BoundedHttpTransport.Response response;
             try {
+                InetAddress[] approved = resolver.resolve(target, deadline);
+                long remaining = deadline - System.nanoTime();
+                if (remaining <= 0) throw new IOException("HTTP 请求超时");
                 response = BoundedHttpTransport.send(
                         target,
                         "GET",
@@ -95,11 +83,14 @@ public class QtPluginCatalog {
                         null,
                         Duration.ofNanos(remaining),
                         LIMIT,
-                        policy);
+                        ignored -> approved);
+            } catch (QtPluginDns.ResolutionFailure failure) {
+                throw new DownloadError(hop, failure.getMessage());
             } catch (IOException failure) {
                 String reason = switch (String.valueOf(failure.getMessage())) {
                     case "HTTP 请求超时" -> "请求超时";
-                    case "HTTP 地址解析繁忙", "HTTP 目标没有获准的地址", "HTTP 目标地址未获批准或无法解析" -> "域名解析失败或地址不符合网络策略";
+                    case "HTTP 地址解析繁忙" -> "域名解析繁忙，请稍后重试";
+                    case "HTTP 目标没有获准的地址", "HTTP 目标地址未获批准或无法解析" -> "地址未通过公网校验";
                     case "HTTP 响应超过体积上限" -> "响应超过 4 MiB";
                     default -> "连接或读取失败";
                 };
@@ -130,9 +121,9 @@ public class QtPluginCatalog {
         try {
             return download.read(URI.create(path));
         } catch (DownloadError error) {
-            throw new QtException(error.getMessage() + "，可改用本地官方插件文件");
+            throw new QtException(error.getMessage());
         } catch (IOException | IllegalArgumentException error) {
-            throw new QtException("服务器无法连接 CNB，可改用本地官方插件文件");
+            throw new QtException("服务器无法连接 CNB，请检查后端容器的网络连接");
         }
     }
 

@@ -88,7 +88,7 @@ class QtPluginCatalogTest {
         });
         String message =
                 assertThrows(QtException.class, () -> unavailable.list(TAG)).getMessage();
-        assertTrue(message.contains("本地"));
+        assertTrue(message.contains("后端容器"));
         assertFalse(message.contains("private network details"));
     }
 }
