@@ -1,0 +1,22 @@
+c1aa34566e71c93d423949565deada167f261988 success 52302962209
+== step-1.log
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=78162
+LIVE verified quietmusic.bili
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=27641
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=62979
+LIVE verified quietmusic.migu
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=27641
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=68091
+LIVE verified quietmusic.bd
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=27641
+LIVE host=cnb.cool status=302 size=82
+LIVE host=asset.cnb.cool status=200 size=59766
+LIVE verified quietmusic.qs
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.61 s -- in com.astral.qt.service.CatalogLiveTest
+[INFO] BUILD SUCCESS
