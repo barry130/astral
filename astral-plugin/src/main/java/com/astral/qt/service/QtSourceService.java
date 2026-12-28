@@ -54,8 +54,10 @@ public class QtSourceService {
 
     public QtSourceManifestVo buildManifest(
             Long platform, Long appVersionCode, Long hostApiVersion, Set<String> visibleChannels) {
-        if (!QtSourceRelease.isSupportedPlatform(platform) || !Long.valueOf(2L).equals(hostApiVersion)
-                || visibleChannels == null || visibleChannels.isEmpty()) {
+        if (!QtSourceRelease.isSupportedPlatform(platform)
+                || !Long.valueOf(2L).equals(hostApiVersion)
+                || visibleChannels == null
+                || visibleChannels.isEmpty()) {
             return new QtSourceManifestVo(List.of());
         }
         var rows = releaseMapper.selectList(releases()
@@ -64,14 +66,20 @@ public class QtSourceService {
                 .orderByDesc(QtSourceRelease::getSourceVersionCode, QtSourceRelease::getChannel));
         Map<String, List<QtSourceRelease>> groups = new TreeMap<>();
         for (var row : rows) {
-            if (!Long.valueOf(2).equals(row.getHostApiVersion()) || row.getPluginId() == null ||
-                    !DataScopeResolver.visible(visibleChannels, row.getChannel(), QtSourceRelease.CHANNEL_STABLE)) continue;
+            if (!Long.valueOf(2).equals(row.getHostApiVersion())
+                    || row.getPluginId() == null
+                    || !DataScopeResolver.visible(visibleChannels, row.getChannel(), QtSourceRelease.CHANNEL_STABLE))
+                continue;
             try {
                 if (!platforms(row).contains(platform)) continue;
                 List<Long> allowed = codes(row).get(String.valueOf(platform));
                 // Harmony can omit appVersionCode. Keep that client contract.
-                if (appVersionCode != null && allowed != null && !allowed.isEmpty() && !allowed.contains(appVersionCode)) continue;
-                groups.computeIfAbsent(row.getPluginId(), key -> new ArrayList<>()).add(row);
+                if (appVersionCode != null
+                        && allowed != null
+                        && !allowed.isEmpty()
+                        && !allowed.contains(appVersionCode)) continue;
+                groups.computeIfAbsent(row.getPluginId(), key -> new ArrayList<>())
+                        .add(row);
             } catch (RuntimeException invalid) {
                 log.warn("跳过无效的插件投放条件 id={}", row.getId());
             }
@@ -79,14 +87,17 @@ public class QtSourceService {
         List<QtPluginEntry> plugins = new ArrayList<>();
         Map<String, List<Long>> revokedVersions = new TreeMap<>();
         for (var group : groups.values()) {
-            List<Long> revoked = group.stream().filter(QtSourceService::bad)
-                    .map(QtSourceRelease::getSourceVersionCode).distinct().toList();
+            List<Long> revoked = group.stream()
+                    .filter(QtSourceService::bad)
+                    .map(QtSourceRelease::getSourceVersionCode)
+                    .distinct()
+                    .toList();
             // Revocation remains visible even if there is no eligible replacement.
             if (!revoked.isEmpty()) revokedVersions.put(group.getFirst().getPluginId(), revoked);
             Long rollback = bad(group.getFirst()) ? group.getFirst().getRollbackTo() : null;
             for (var row : group) {
-                if (revoked.contains(row.getSourceVersionCode()) ||
-                        (rollback != null && row.getSourceVersionCode() > rollback)) continue;
+                if (revoked.contains(row.getSourceVersionCode())
+                        || (rollback != null && row.getSourceVersionCode() > rollback)) continue;
                 try {
                     QtPluginEntry entry = entry(row);
                     plugins.add(entry.forDevices(platforms(row), row.getNotes(), revoked));
@@ -124,7 +135,13 @@ public class QtSourceService {
     }
 
     public Page<QtSourceReleaseVo> pageReleases(
-            Integer pageNum, Integer pageSize, Long platform, String channel, Boolean published, boolean full, String id) {
+            Integer pageNum,
+            Integer pageSize,
+            Long platform,
+            String channel,
+            Boolean published,
+            boolean full,
+            String id) {
         if (pageNum == null || pageNum < 1 || pageSize == null || pageSize < 1 || pageSize > 200) {
             throw new QtException("分页参数无效");
         }
@@ -140,8 +157,8 @@ public class QtSourceService {
         }
         if (published != null) wrapper.eq(QtSourceRelease::getIsPublished, published ? 1 : 0);
         var page = releaseMapper.selectPage(new Page<QtSourceRelease>(pageNum, full ? -1 : pageSize), wrapper);
-        var result = new Page<QtSourceReleaseVo>(page.getCurrent(), page.getSize(),
-                full ? page.getRecords().size() : page.getTotal());
+        var result = new Page<QtSourceReleaseVo>(
+                page.getCurrent(), page.getSize(), full ? page.getRecords().size() : page.getTotal());
         result.setRecords(page.getRecords().stream().map(this::toVo).toList());
         return result;
     }
@@ -240,7 +257,8 @@ public class QtSourceService {
                         .eq(QtSourceRelease::getSourceVersionCode, rollbackTo)
                         .eq(QtSourceRelease::getIsPublished, 1)
                         .eq(QtSourceRelease::getIsBad, 0));
-                if (target == null || rollbackTo >= row.getSourceVersionCode()
+                if (target == null
+                        || rollbackTo >= row.getSourceVersionCode()
                         || !platforms(target).containsAll(platforms(row))) {
                     throw new QtException("请指定同一插件、同渠道且覆盖所选系统的已发布旧版本");
                 }
@@ -248,20 +266,23 @@ public class QtSourceService {
                     String key = platform.toString();
                     List<Long> old = codes(target).get(key);
                     List<Long> current = codes(row).get(key);
-                    if (old != null && !old.isEmpty()
+                    if (old != null
+                            && !old.isEmpty()
                             && (current == null || current.isEmpty() || !old.containsAll(current))) {
                         throw new QtException("回退版本未覆盖当前投放的应用版本");
                     }
                 }
             }
             // A bad rollback target must itself be revocable. Repoint dependants atomically.
-            releaseMapper.update(null, new LambdaUpdateWrapper<QtSourceRelease>()
-                    .eq(QtSourceRelease::getPluginId, row.getPluginId())
-                    .eq(QtSourceRelease::getChannel, row.getChannel())
-                    .eq(QtSourceRelease::getRollbackTo, row.getSourceVersionCode())
-                    .eq(QtSourceRelease::getIsBad, 1)
-                    .set(QtSourceRelease::getRollbackTo, rollbackTo)
-                    .set(QtSourceRelease::getUpdateTime, LocalDateTime.now()));
+            releaseMapper.update(
+                    null,
+                    new LambdaUpdateWrapper<QtSourceRelease>()
+                            .eq(QtSourceRelease::getPluginId, row.getPluginId())
+                            .eq(QtSourceRelease::getChannel, row.getChannel())
+                            .eq(QtSourceRelease::getRollbackTo, row.getSourceVersionCode())
+                            .eq(QtSourceRelease::getIsBad, 1)
+                            .set(QtSourceRelease::getRollbackTo, rollbackTo)
+                            .set(QtSourceRelease::getUpdateTime, LocalDateTime.now()));
             update(patch(id).set(QtSourceRelease::getIsBad, 1).set(QtSourceRelease::getRollbackTo, rollbackTo));
             return null;
         });
@@ -315,16 +336,19 @@ public class QtSourceService {
     private static void validateScope(QtSourceReleaseCreateDto dto, QtPluginEntry plugin) {
         var devices = dto.getPlatforms();
         if (devices.stream().anyMatch(p -> !QtSourceRelease.isSupportedPlatform(p))
-                || new HashSet<>(devices).size() != devices.size() || !plugin.systems().containsAll(devices)) {
+                || new HashSet<>(devices).size() != devices.size()
+                || !plugin.systems().containsAll(devices)) {
             throw new QtException("选择的系统不在插件支持范围内");
         }
         if (dto.getAppVersionCodes() == null) return;
         Set<String> keys = devices.stream().map(String::valueOf).collect(Collectors.toSet());
         for (var item : dto.getAppVersionCodes().entrySet()) {
             List<Long> values = item.getValue();
-            if (!keys.contains(item.getKey()) || values == null || values.size() > 128 ||
-                    values.stream().anyMatch(v -> v == null || v < 1 || v > 9007199254740991L) ||
-                    new HashSet<>(values).size() != values.size()) throw new QtException("应用版本准入名单无效");
+            if (!keys.contains(item.getKey())
+                    || values == null
+                    || values.size() > 128
+                    || values.stream().anyMatch(v -> v == null || v < 1 || v > 9007199254740991L)
+                    || new HashSet<>(values).size() != values.size()) throw new QtException("应用版本准入名单无效");
         }
     }
 
@@ -337,7 +361,10 @@ public class QtSourceService {
     }
 
     private static List<Long> platforms(QtSourceRelease row) {
-        return Arrays.stream(row.getPlatforms().split(",")).map(String::trim).map(Long::valueOf).toList();
+        return Arrays.stream(row.getPlatforms().split(","))
+                .map(String::trim)
+                .map(Long::valueOf)
+                .toList();
     }
 
     private Map<String, List<Long>> codes(QtSourceRelease row) {
@@ -361,7 +388,8 @@ public class QtSourceService {
     }
 
     private static LambdaUpdateWrapper<QtSourceRelease> patch(Long id) {
-        return new LambdaUpdateWrapper<QtSourceRelease>().eq(QtSourceRelease::getId, id)
+        return new LambdaUpdateWrapper<QtSourceRelease>()
+                .eq(QtSourceRelease::getId, id)
                 .set(QtSourceRelease::getUpdateTime, LocalDateTime.now());
     }
 
@@ -371,8 +399,10 @@ public class QtSourceService {
 
     private QtPluginEntry entry(QtSourceRelease row) {
         var info = objectMapper.readValue(row.getArtifacts(), QtPluginEntry.class);
-        if (!row.getPluginId().equals(info.id()) || row.getSourceVersionCode() != info.versionCode()
-                || info.apiVersion() != 2 || !info.systems().containsAll(platforms(row))) {
+        if (!row.getPluginId().equals(info.id())
+                || row.getSourceVersionCode() != info.versionCode()
+                || info.apiVersion() != 2
+                || !info.systems().containsAll(platforms(row))) {
             throw new QtException("插件与记录不一致");
         }
         return info;

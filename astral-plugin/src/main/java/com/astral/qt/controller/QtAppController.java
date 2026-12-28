@@ -156,8 +156,11 @@ public class QtAppController {
         stable.put("channels", String.join(",", new TreeSet<>(channels)));
         String etag = "\"" + DigestUtil.md5Hex(objectMapper.writeValueAsString(stable)) + "\"";
         if (etag.equals(ifNoneMatch)) {
-            return ResponseEntity.status(304).header(HttpHeaders.CACHE_CONTROL, "private, no-cache")
-                    .varyBy("satoken").eTag(etag).build();
+            return ResponseEntity.status(304)
+                    .header(HttpHeaders.CACHE_CONTROL, "private, no-cache")
+                    .varyBy("satoken")
+                    .eTag(etag)
+                    .build();
         }
         String body = objectMapper.writeValueAsString(Result.success(manifest));
         return ResponseEntity.ok()

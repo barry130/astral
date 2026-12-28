@@ -250,9 +250,9 @@ class AdminHttpAcceptanceTest {
         String root = "/api/v1/admin/qt/source-releases";
         String path = "/api/v1/app/source/plugins?platform=1103&appVersionCode=312&hostApiVersion=2";
         String key = "quietmusic.wyy";
-        String sql = "INSERT INTO qt_source_release " +
-                "(id,plugin_id,source_version_code,source_version_name,platforms,host_api_version,artifacts,channel) " +
-                "VALUES (?,?,?,?,?,2,?,'stable')";
+        String sql = "INSERT INTO qt_source_release "
+                + "(id,plugin_id,source_version_code,source_version_name,platforms,host_api_version,artifacts,channel) "
+                + "VALUES (?,?,?,?,?,2,?,'stable')";
         long version = 2026122801L;
         for (String platform : List.of("wyy", "qq")) {
             String id = "quietmusic." + platform;
@@ -282,45 +282,88 @@ class AdminHttpAcceptanceTest {
         assertEquals(2, catalog.path("plugins").size());
         assertTrue(catalog.path("plugins").get(0).path("versionCode").isIntegralNumber());
         assertTrue(catalog.path("plugins").get(0).path("systems").get(0).isIntegralNumber());
-        assertEquals(1, readData(root + "?platform=1103&pluginId=" + key, admin).path("total").asInt());
-        var report = Map.of("pluginId", key, "platform", 1103, "appVersionCode", 312,
-                "sourceVersionCode", version, "result", "success", "detail", "loaded");
+        assertEquals(
+                1,
+                readData(root + "?platform=1103&pluginId=" + key, admin)
+                        .path("total")
+                        .asInt());
+        var report = Map.of(
+                "pluginId",
+                key,
+                "platform",
+                1103,
+                "appVersionCode",
+                312,
+                "sourceVersionCode",
+                version,
+                "result",
+                "success",
+                "detail",
+                "loaded");
         assertReply(request("POST", "/api/v1/app/source/report", report, Map.of()), 200, 200);
-        assertEquals(key, readData(root + "/stats", admin).get(0).path("plugin_id").asString());
+        assertEquals(
+                key, readData(root + "/stats", admin).get(0).path("plugin_id").asString());
         assertReply(request("POST", root + "/982011/unpublish", null, admin.headers(true)), 200, 200);
         var next = request("GET", path, null, Map.of()).body().path("data").path("plugins");
         assertEquals(1, next.size());
         assertEquals("quietmusic.qq", next.get(0).path("id").asString());
-        var changes = Map.of("platforms", List.of(1103), "appVersionCodes", Map.of("1103", List.of(313)),
-                "notes", "仅限新版", "channel", "stable");
+        var changes = Map.of(
+                "platforms",
+                List.of(1103),
+                "appVersionCodes",
+                Map.of("1103", List.of(313)),
+                "notes",
+                "仅限新版",
+                "channel",
+                "stable");
         assertReply(request("PUT", root + "/982011", changes, admin.headers(true)), 200, 200);
         assertReply(request("POST", root + "/982011/publish", null, admin.headers(true)), 200, 200);
-        assertEquals(1, request("GET", path, null, Map.of()).body().path("data").path("plugins").size());
-        assertEquals(2, request("GET", path.replace("312", "313"), null, Map.of())
-                .body().path("data").path("plugins").size());
+        assertEquals(
+                1,
+                request("GET", path, null, Map.of())
+                        .body()
+                        .path("data")
+                        .path("plugins")
+                        .size());
+        assertEquals(
+                2,
+                request("GET", path.replace("312", "313"), null, Map.of())
+                        .body()
+                        .path("data")
+                        .path("plugins")
+                        .size());
         // Revoke a rollback target after it has already been selected for a newer release.
         for (long offset : List.of(1L, 2L)) {
-            var saved = json.readTree(database.queryForObject(
-                    "SELECT artifacts FROM qt_source_release WHERE id=982012", String.class));
+            var saved = json.readTree(
+                    database.queryForObject("SELECT artifacts FROM qt_source_release WHERE id=982012", String.class));
             var entry = (tools.jackson.databind.node.ObjectNode) saved;
             entry.put("versionCode", version - offset);
             entry.put("sha256", (offset == 1 ? "b" : "c").repeat(64));
             database.update(sql, 982012L + offset, "quietmusic.qq", version - offset, "2.0", "1103", entry.toString());
-            assertReply(request("POST", root + "/" + (982012L + offset) + "/publish", null, admin.headers(true)), 200, 200);
+            assertReply(
+                    request("POST", root + "/" + (982012L + offset) + "/publish", null, admin.headers(true)), 200, 200);
         }
         for (long offset : List.of(0L, 1L, 2L)) {
             String rollback = offset == 2 ? "" : "?rollbackTo=" + (version - offset - 1);
-            assertReply(request("POST", root + "/" + (982012L + offset) + "/bad" + rollback, null, admin.headers(true)), 200, 200);
+            assertReply(
+                    request("POST", root + "/" + (982012L + offset) + "/bad" + rollback, null, admin.headers(true)),
+                    200,
+                    200);
             var state = request("GET", path, null, Map.of()).body().path("data");
-            assertEquals(offset + 1, state.path("revokedVersions").path("quietmusic.qq").size());
-            if (offset < 2) assertEquals(version - offset - 1, state.path("plugins").get(0).path("versionCode").asLong());
+            assertEquals(
+                    offset + 1,
+                    state.path("revokedVersions").path("quietmusic.qq").size());
+            if (offset < 2)
+                assertEquals(
+                        version - offset - 1,
+                        state.path("plugins").get(0).path("versionCode").asLong());
             else assertTrue(state.path("plugins").isEmpty());
         }
     }
 
     private Map<String, String> signInRouteUser(String username) throws Exception {
-        Reply login = request("POST", "/api/v1/app/user/login",
-                Map.of("username", username, "password", FIXTURE_PASSWORD), Map.of());
+        Reply login = request(
+                "POST", "/api/v1/app/user/login", Map.of("username", username, "password", FIXTURE_PASSWORD), Map.of());
         assertReply(login, 200, 200);
         return Map.of("satoken", login.body().path("data").path("token").asString());
     }
@@ -332,10 +375,13 @@ class AdminHttpAcceptanceTest {
         assertReply(request("GET", path, null, Map.of()), 200, 401);
         long uid = createUser("route_origin", "APP", admin);
         long other = createUser("route_other", "APP", admin);
-        long role = find(readData(ROLE + "/all", admin), "isSuper", "1").path("id").asLong();
+        long role =
+                find(readData(ROLE + "/all", admin), "isSuper", "1").path("id").asLong();
         for (long user : List.of(uid, other)) {
-            assertReply(request("PUT", USER + "/" + user + "/roles",
-                    Map.of("roleIds", List.of(role)), admin.headers(true)), 200, 200);
+            assertReply(
+                    request("PUT", USER + "/" + user + "/roles", Map.of("roleIds", List.of(role)), admin.headers(true)),
+                    200,
+                    200);
         }
         var owner = signInRouteUser("route_origin");
         var peer = signInRouteUser("route_other");
@@ -347,32 +393,58 @@ class AdminHttpAcceptanceTest {
                 Map.of("order", List.of("user:mine")),
                 Map.of("disabledData", List.of("account")),
                 Map.of("byQuality", Map.of("unknown", List.of("kw-core"))),
-                Map.of("fallback", List.of(Map.of("platform","qq","lineId","qq-tang","url","private"))),
-                Map.of("accessToken","never-store"))) {
+                Map.of("fallback", List.of(Map.of("platform", "qq", "lineId", "qq-tang", "url", "private"))),
+                Map.of("accessToken", "never-store"))) {
             var body = Map.of("schema", 1, "revision", 0, "routes", Map.of("kw", invalid));
             assertReply(request("POST", path, body, owner), 200, 300);
         }
-        var rule = Map.of("order", List.of("kw-mobile", "kw-core"),
-                "strategy", "quality", "byPurpose", Map.of("download:320", List.of("kw-core")),
-                "byQuality", Map.of("hires", List.of("official:kw")), "dataOrder", Map.of("lyric", List.of("wyy")),
-                "disabledData", List.of("charts"), "fallback", List.of(Map.of("platform","qq","lineId","qq-tang")));
+        var rule = Map.of(
+                "order",
+                List.of("kw-mobile", "kw-core"),
+                "strategy",
+                "quality",
+                "byPurpose",
+                Map.of("download:320", List.of("kw-core")),
+                "byQuality",
+                Map.of("hires", List.of("official:kw")),
+                "dataOrder",
+                Map.of("lyric", List.of("wyy")),
+                "disabledData",
+                List.of("charts"),
+                "fallback",
+                List.of(Map.of("platform", "qq", "lineId", "qq-tang")));
         var payload = Map.of("schema", 1, "revision", 0, "routes", Map.of("kw", rule));
         try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
             var first = pool.submit(() -> request("POST", path, payload, owner));
             var second = pool.submit(() -> request("POST", path, payload, owner));
             var replies = List.of(first.get(), second.get());
-            assertEquals(List.of(200,409), replies.stream().map(r -> r.body().path("code").asInt()).sorted().toList());
+            assertEquals(
+                    List.of(200, 409),
+                    replies.stream()
+                            .map(r -> r.body().path("code").asInt())
+                            .sorted()
+                            .toList());
         }
-        assertEquals(0, request("GET", path, null, peer).body().path("data").path("routes").size());
+        assertEquals(
+                0,
+                request("GET", path, null, peer)
+                        .body()
+                        .path("data")
+                        .path("routes")
+                        .size());
         var add = Map.of("schema", 1, "revision", 1, "routes", Map.of("qq", Map.of("fallback", List.of())));
         assertReply(request("POST", path, add, owner), 200, 200);
         JsonNode snapshot = request("GET", path, null, owner).body().path("data");
         assertTrue(snapshot.path("revision").isIntegralNumber());
         assertEquals(2, snapshot.path("revision").asInt());
-        assertEquals("kw-mobile", snapshot.path("routes").path("kw").path("order").get(0).asString());
+        assertEquals(
+                "kw-mobile",
+                snapshot.path("routes").path("kw").path("order").get(0).asString());
         assertEquals(0, snapshot.path("routes").path("qq").path("fallback").size());
-        assertReply(request("POST", "/api/v1/app/user/deactivate", Map.of("password", FIXTURE_PASSWORD), owner), 200, 200);
-        assertEquals(0, database.queryForObject("SELECT COUNT(*) FROM qt_plugin_routes WHERE uid = ?", Integer.class, uid));
+        assertReply(
+                request("POST", "/api/v1/app/user/deactivate", Map.of("password", FIXTURE_PASSWORD), owner), 200, 200);
+        assertEquals(
+                0, database.queryForObject("SELECT COUNT(*) FROM qt_plugin_routes WHERE uid = ?", Integer.class, uid));
     }
 
     @Test

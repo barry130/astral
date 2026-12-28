@@ -9,9 +9,8 @@ import com.astral.dao.mapper.UserMapper;
 import com.astral.qt.QtPlugin;
 import com.astral.qt.dto.QtSourceReleaseCreateDto;
 import com.astral.qt.dto.vo.QtGithubAccelProbeVo;
-import com.astral.qt.dto.vo.QtSourceReleaseVo;
 import com.astral.qt.dto.vo.QtPluginEntry;
-import jakarta.validation.Valid;
+import com.astral.qt.dto.vo.QtSourceReleaseVo;
 import com.astral.qt.entity.QtAppUpdate;
 import com.astral.qt.entity.QtAppUpdateArtifact;
 import com.astral.qt.entity.QtGithubAccel;
@@ -28,6 +27,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -426,8 +426,8 @@ public class QtAdminController {
             @RequestParam(required = false) String pluginId,
             @RequestParam(required = false) Boolean published,
             @RequestParam(defaultValue = "0") Integer full) {
-        return Result.success(
-                sourceService.pageReleases(pageNum, pageSize, platform, channel, published, full != null && full == 1, pluginId));
+        return Result.success(sourceService.pageReleases(
+                pageNum, pageSize, platform, channel, published, full != null && full == 1, pluginId));
     }
 
     @Operation(summary = "插件装载次数（插件、系统、版本、结果）")

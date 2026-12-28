@@ -11,8 +11,6 @@ import com.astral.auth.service.UserLoginMarker;
 import com.astral.common.exception.BusinessException;
 import com.astral.dao.entity.User;
 import com.astral.dao.mapper.UserMapper;
-import com.astral.qt.mapper.QtPluginRoutesMapper;
-import org.springframework.transaction.annotation.Transactional;
 import com.astral.qt.common.QtException;
 import com.astral.qt.dto.QtChangePwByEmailDto;
 import com.astral.qt.dto.QtLoginDto;
@@ -20,6 +18,7 @@ import com.astral.qt.dto.QtRegisterDto;
 import com.astral.qt.dto.QtSendEmailDto;
 import com.astral.qt.dto.QtUpdateUserDto;
 import com.astral.qt.dto.vo.QtUserInfoVo;
+import com.astral.qt.mapper.QtPluginRoutesMapper;
 import com.astral.system.notify.NotifyEventRegistry;
 import com.astral.system.notify.NotifyPublisher;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -38,6 +37,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 轻听用户服务

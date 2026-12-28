@@ -37,7 +37,6 @@ import com.astral.qt.service.QtLikeService;
 import com.astral.qt.service.QtMediaService;
 import com.astral.qt.service.QtPluginRoutesService;
 import com.astral.qt.service.QtUserService;
-import tools.jackson.databind.JsonNode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
@@ -58,6 +57,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 轻听用户端控制器（App，新路径 /api/v1/app/user）

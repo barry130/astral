@@ -211,14 +211,21 @@ export const sourceReleaseApi = {
   list: (
     pageNum = 1,
     pageSize = 10,
-    params?: { platform?: number; channel?: string; pluginId?: string; published?: boolean; full?: number },
+    params?: {
+      platform?: number;
+      channel?: string;
+      pluginId?: string;
+      published?: boolean;
+      full?: number;
+    },
   ): Promise<ApiResult<QtPage<QtSourceRelease>>> =>
     request.get(releases, { params: { pageNum, pageSize, ...params } }),
   catalog: (tag: string): Promise<ApiResult<QtPluginEntry[]>> =>
     request.get(releases + '/catalog', { params: { tag }, timeout: 20000 }),
   stats: (): Promise<ApiResult<QtSourceStatRow[]>> => request.get(releases + '/stats'),
-  create: (data: QtSourceScope & { catalogTag: string; pluginId: string; sha256: string }): Promise<ApiResult<QtSourceRelease>> =>
-    request.post(releases, data, { timeout: 40000 }),
+  create: (
+    data: QtSourceScope & { catalogTag: string; pluginId: string; sha256: string },
+  ): Promise<ApiResult<QtSourceRelease>> => request.post(releases, data, { timeout: 40000 }),
   update: (id: string, data: QtSourceScope): Promise<ApiResult<void>> =>
     request.put(`${releases}/${id}`, data),
   publish: (id: string): Promise<ApiResult<void>> => request.post(`${releases}/${id}/publish`),

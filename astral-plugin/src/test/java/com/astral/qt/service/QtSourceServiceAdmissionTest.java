@@ -24,12 +24,30 @@ class QtSourceServiceAdmissionTest {
     private final ObjectMapper json = new ObjectMapper();
     private final QtPluginCatalog catalog = mock(QtPluginCatalog.class);
     private final PlatformTransactionManager tx = mock(PlatformTransactionManager.class);
-    private final QtSourceService service = new QtSourceService(mapper, mock(QtSourceReportMapper.class), json, catalog,
-            Validation.buildDefaultValidatorFactory().getValidator(), tx);
+    private final QtSourceService service = new QtSourceService(
+            mapper,
+            mock(QtSourceReportMapper.class),
+            json,
+            catalog,
+            Validation.buildDefaultValidatorFactory().getValidator(),
+            tx);
 
     private QtSourceRelease row(String platform, long version, String channel) {
-        var entry = new QtPluginEntry("quietmusic." + platform, platform, platform, "script", 2, version, "2",
-                List.of(1101L, 1106L), List.of("network"), "https://cnb.cool/plugin", "a".repeat(64), 500, List.of(), List.of());
+        var entry = new QtPluginEntry(
+                "quietmusic." + platform,
+                platform,
+                platform,
+                "script",
+                2,
+                version,
+                "2",
+                List.of(1101L, 1106L),
+                List.of("network"),
+                "https://cnb.cool/plugin",
+                "a".repeat(64),
+                500,
+                List.of(),
+                List.of());
         QtSourceRelease row = new QtSourceRelease();
         row.setId(version);
         row.setPluginId(entry.id());
@@ -48,13 +66,27 @@ class QtSourceServiceAdmissionTest {
     @Test
     void versionGateSupportsMissingVersionAndUnconfiguredDevices() {
         when(mapper.selectList(any())).thenReturn(List.of(row("qq", 5, "stable")));
-        for (Long version : new Long[]{null, 312L}) {
-            assertEquals(1, service.buildManifest(1101L, version, 2L, Set.of("stable")).plugins().size());
+        for (Long version : new Long[] {null, 312L}) {
+            assertEquals(
+                    1,
+                    service.buildManifest(1101L, version, 2L, Set.of("stable"))
+                            .plugins()
+                            .size());
         }
-        assertTrue(service.buildManifest(1101L, 999L, 2L, Set.of("stable")).plugins().isEmpty());
-        assertEquals(1, service.buildManifest(1106L, 999L, 2L, Set.of("stable")).plugins().size());
-        assertTrue(service.buildManifest(1104L, 312L, 2L, Set.of("stable")).plugins().isEmpty());
-        assertTrue(service.buildManifest(1101L, 312L, 1L, Set.of("stable")).plugins().isEmpty());
+        assertTrue(service.buildManifest(1101L, 999L, 2L, Set.of("stable"))
+                .plugins()
+                .isEmpty());
+        assertEquals(
+                1,
+                service.buildManifest(1106L, 999L, 2L, Set.of("stable"))
+                        .plugins()
+                        .size());
+        assertTrue(service.buildManifest(1104L, 312L, 2L, Set.of("stable"))
+                .plugins()
+                .isEmpty());
+        assertTrue(service.buildManifest(1101L, 312L, 1L, Set.of("stable"))
+                .plugins()
+                .isEmpty());
         assertTrue(service.buildManifest(1101L, 312L, 2L, Set.of()).plugins().isEmpty());
     }
 
@@ -67,12 +99,21 @@ class QtSourceServiceAdmissionTest {
         corrupt.setAppVersionCodes("invalid");
         var legacy = row("old", 8, "stable");
         legacy.setHostApiVersion(1L);
-        when(mapper.selectList(any())).thenReturn(List.of(corrupt, legacy, row("qq", 8, "beta"), bad,
-                row("qq", 7, "stable"), row("wyy", 6, "stable"), row("wyy", 4, "stable")));
+        when(mapper.selectList(any()))
+                .thenReturn(List.of(
+                        corrupt,
+                        legacy,
+                        row("qq", 8, "beta"),
+                        bad,
+                        row("qq", 7, "stable"),
+                        row("wyy", 6, "stable"),
+                        row("wyy", 4, "stable")));
         var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"));
         assertEquals(4, result.schema());
         assertEquals(2, result.hostApiVersion());
-        assertEquals(List.of(7L, 4L), result.plugins().stream().map(QtPluginEntry::versionCode).toList());
+        assertEquals(
+                List.of(7L, 4L),
+                result.plugins().stream().map(QtPluginEntry::versionCode).toList());
         assertEquals(List.of(7L), result.plugins().getLast().revokedVersions());
         assertTrue(result.plugins().getFirst().revokedVersions().isEmpty());
         var tester = service.buildManifest(1101L, 312L, 2L, Set.of("beta", "stable"));

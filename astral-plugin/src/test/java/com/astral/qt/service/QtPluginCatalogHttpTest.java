@@ -23,7 +23,7 @@ class QtPluginCatalogHttpTest {
         });
         server.createContext("/good", exchange -> {
             exchange.sendResponseHeaders(200, 2);
-            exchange.getResponseBody().write(new byte[]{1, 2});
+            exchange.getResponseBody().write(new byte[] {1, 2});
             exchange.close();
         });
         server.createContext("/loop", exchange -> {
@@ -58,14 +58,17 @@ class QtPluginCatalogHttpTest {
                 return InetAddress.getAllByName(uri.getHost());
             };
             var budget = Duration.ofSeconds(2);
-            assertArrayEquals(new byte[]{1, 2}, QtPluginCatalog.fetch(root.resolve("/next"), budget, policy));
+            assertArrayEquals(new byte[] {1, 2}, QtPluginCatalog.fetch(root.resolve("/next"), budget, policy));
             assertEquals(2, checks.get());
             checks.set(0);
             assertThrows(IOException.class, () -> QtPluginCatalog.fetch(root.resolve("/loop"), budget, policy));
             assertEquals(6, checks.get());
             assertThrows(IOException.class, () -> QtPluginCatalog.fetch(root.resolve("/large"), budget, policy));
-            assertTimeoutPreemptively(budget, () -> assertThrows(IOException.class,
-                    () -> QtPluginCatalog.fetch(root.resolve("/slow"), Duration.ofMillis(200), policy)));
+            assertTimeoutPreemptively(
+                    budget,
+                    () -> assertThrows(
+                            IOException.class,
+                            () -> QtPluginCatalog.fetch(root.resolve("/slow"), Duration.ofMillis(200), policy)));
         } finally {
             server.stop(0);
         }
@@ -73,8 +76,13 @@ class QtPluginCatalogHttpTest {
 
     @Test
     void productionPolicyOnlyAcceptsHttpsWithPublicAddresses() {
-        for (String address : new String[]{"http://example.org/", "https://127.0.0.1/", "https://[::1]/",
-                "https://user@example.org/", "https://example.org:8000/"}) {
+        for (String address : new String[] {
+            "http://example.org/",
+            "https://127.0.0.1/",
+            "https://[::1]/",
+            "https://user@example.org/",
+            "https://example.org:8000/"
+        }) {
             assertThrows(IOException.class, () -> QtPluginCatalog.approve(URI.create(address)));
         }
     }

@@ -20,7 +20,19 @@ public record QtPluginEntry(
         List<Long> revokedVersions) {
     public QtPluginEntry forDevices(List<Long> devices, String message, List<Long> revoked) {
         return new QtPluginEntry(
-                id, name, platform, format, apiVersion, versionCode, versionName, devices, permissions, url, sha256, size,
-                message == null || message.isBlank() ? notes : List.of(message), revoked);
+                id,
+                name,
+                platform,
+                format,
+                apiVersion,
+                versionCode,
+                versionName,
+                devices,
+                permissions,
+                url,
+                sha256,
+                size,
+                message == null || message.isBlank() ? notes : List.of(message),
+                revoked);
     }
 }

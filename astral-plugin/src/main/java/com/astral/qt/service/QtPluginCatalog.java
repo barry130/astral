@@ -57,15 +57,18 @@ public class QtPluginCatalog {
     }
 
     private static PublicKey publicKey() throws GeneralSecurityException {
-        byte[] key = HexFormat.of().parseHex("302a300506032b6570032100" +
-                HexFormat.of().formatHex(Base64.getDecoder().decode(PUBLIC_KEY)));
+        byte[] key = HexFormat.of()
+                .parseHex("302a300506032b6570032100"
+                        + HexFormat.of().formatHex(Base64.getDecoder().decode(PUBLIC_KEY)));
         return KeyFactory.getInstance("Ed25519").generatePublic(new X509EncodedKeySpec(key));
     }
 
     static InetAddress[] approve(URI target) throws IOException {
-        if (!"https".equalsIgnoreCase(target.getScheme()) || target.getHost() == null ||
-                target.getUserInfo() != null || target.getFragment() != null ||
-                (target.getPort() != -1 && target.getPort() != 443)) {
+        if (!"https".equalsIgnoreCase(target.getScheme())
+                || target.getHost() == null
+                || target.getUserInfo() != null
+                || target.getFragment() != null
+                || (target.getPort() != -1 && target.getPort() != 443)) {
             throw new IOException("插件地址必须使用 HTTPS");
         }
         InetAddress[] addresses = InetAddress.getAllByName(target.getHost());
@@ -82,8 +85,14 @@ public class QtPluginCatalog {
         for (int hop = 0; hop <= 5; hop++) {
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) throw new IOException("插件下载超时");
-            var response = BoundedHttpTransport.send(target, "GET", Map.of("User-Agent", "Astral-PluginCatalog/2"),
-                    null, Duration.ofNanos(remaining), LIMIT, policy);
+            var response = BoundedHttpTransport.send(
+                    target,
+                    "GET",
+                    Map.of("User-Agent", "Astral-PluginCatalog/2"),
+                    null,
+                    Duration.ofNanos(remaining),
+                    LIMIT,
+                    policy);
             if (response.status() == 200) return response.body();
             String location = response.header("location");
             if (!Set.of(301, 302, 303, 307, 308).contains(response.status()) || location.isBlank()) break;
@@ -104,8 +113,12 @@ public class QtPluginCatalog {
     }
 
     List<QtPluginEntry> parse(JsonNode root, String tag) {
-        require(root != null && number(root, "schema") == 4 && number(root, "hostApiVersion") == 2 &&
-                tag.equals(root.path("tag").asString("")), "官方目录标签或协议不符");
+        require(
+                root != null
+                        && number(root, "schema") == 4
+                        && number(root, "hostApiVersion") == 2
+                        && tag.equals(root.path("tag").asString("")),
+                "官方目录标签或协议不符");
         JsonNode plugins = root.path("plugins");
         require(plugins.isArray() && plugins.size() > 0 && plugins.size() <= 64, "插件数量无效");
         List<QtPluginEntry> entries = new ArrayList<>();
@@ -121,45 +134,80 @@ public class QtPluginCatalog {
     private QtPluginEntry entry(JsonNode item) {
         String id = string(item, "id", 80);
         String platform = string(item, "platform", 32);
-        require(platform.matches("[a-z][a-z0-9_-]{0,31}") && id.equals("quietmusic." + platform) &&
-                !Set.of("local", "podcast", "broadcast", "all", "aggregate", "download", "file").contains(platform),
+        require(
+                platform.matches("[a-z][a-z0-9_-]{0,31}")
+                        && id.equals("quietmusic." + platform)
+                        && !Set.of("local", "podcast", "broadcast", "all", "aggregate", "download", "file")
+                                .contains(platform),
                 "非法音乐平台");
         long code = number(item, "versionCode");
         long size = number(item, "size");
         String hash = string(item, "sha256", 64);
         String url = BASE + "plugins-" + code + "/" + id + ".qtplugin";
-        require(code >= 1000000000L && code <= 999999999999L && number(item, "apiVersion") == 2 &&
-                "script".equals(string(item, "format", 12)) && size > 0 && size <= LIMIT &&
-                hash.matches("[a-f0-9]{64}") && url.equals(string(item, "url", 512)), "插件版本、摘要或地址不合法");
+        require(
+                code >= 1000000000L
+                        && code <= 999999999999L
+                        && number(item, "apiVersion") == 2
+                        && "script".equals(string(item, "format", 12))
+                        && size > 0
+                        && size <= LIMIT
+                        && hash.matches("[a-f0-9]{64}")
+                        && url.equals(string(item, "url", 512)),
+                "插件版本、摘要或地址不合法");
         List<Long> systems = new ArrayList<>();
         require(item.path("systems").isArray(), "缺少支持系统");
         for (JsonNode system : item.path("systems")) {
             long value = system.asLong(0);
-            require(system.isIntegralNumber() && QtSourceRelease.isSupportedPlatform(value) && !systems.contains(value),
+            require(
+                    system.isIntegralNumber() && QtSourceRelease.isSupportedPlatform(value) && !systems.contains(value),
                     "插件系统不合法");
             systems.add(value);
         }
         List<String> permissions = strings(item.path("permissions"), 2, 16);
-        require(!systems.isEmpty() && permissions.contains("network") && Set.of("network", "account").containsAll(permissions)
-                && new HashSet<>(permissions).size() == permissions.size(), "系统或权限声明不合法");
-        return new QtPluginEntry(id, string(item, "name", 120), platform, "script", 2, code, string(item, "versionName", 64),
-                List.copyOf(systems), permissions, url, hash, size,
-                item.has("notes") ? strings(item.path("notes"), 32, 1024) : List.of(), List.of());
+        require(
+                !systems.isEmpty()
+                        && permissions.contains("network")
+                        && Set.of("network", "account").containsAll(permissions)
+                        && new HashSet<>(permissions).size() == permissions.size(),
+                "系统或权限声明不合法");
+        return new QtPluginEntry(
+                id,
+                string(item, "name", 120),
+                platform,
+                "script",
+                2,
+                code,
+                string(item, "versionName", 64),
+                List.copyOf(systems),
+                permissions,
+                url,
+                hash,
+                size,
+                item.has("notes") ? strings(item.path("notes"), 32, 1024) : List.of(),
+                List.of());
     }
 
     public QtPluginEntry verified(String tag, String id, String hash) {
         QtPluginEntry row = list(tag).stream()
                 .filter(entry -> entry.id().equals(id) && entry.sha256().equals(hash))
-                .findFirst().orElseThrow(() -> new QtException("插件已变化，请重新预览目录"));
+                .findFirst()
+                .orElseThrow(() -> new QtException("插件已变化，请重新预览目录"));
         try {
             byte[] bytes = download.read(URI.create(row.url()));
-            String digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+            String digest = HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
             require(bytes.length == row.size() && digest.equals(row.sha256()), "插件大小或摘要不一致");
             String text = new String(bytes, StandardCharsets.UTF_8);
             int line = text.indexOf('\n');
             int pos = text.lastIndexOf(SIGN);
-            require(text.startsWith(HEADER) && line > HEADER.length() + 2 && line <= 65536 &&
-                    text.startsWith("*/", line - 2) && pos > line && text.stripTrailing().endsWith("*/"), "插件文件不完整");
+            require(
+                    text.startsWith(HEADER)
+                            && line > HEADER.length() + 2
+                            && line <= 65536
+                            && text.startsWith("*/", line - 2)
+                            && pos > line
+                            && text.stripTrailing().endsWith("*/"),
+                    "插件文件不完整");
             String tail = text.stripTrailing();
             JsonNode block = mapper.readTree(tail.substring(pos + SIGN.length(), tail.length() - 2));
             require("ed25519".equals(string(block, "alg", 16)), "插件签名算法不兼容");
@@ -190,7 +238,11 @@ public class QtPluginCatalog {
 
     private static String string(JsonNode item, String key, int limit) {
         JsonNode value = item.path(key);
-        require(value.isString() && !value.asString().isBlank() && value.asString().length() <= limit, "目录文本字段无效");
+        require(
+                value.isString()
+                        && !value.asString().isBlank()
+                        && value.asString().length() <= limit,
+                "目录文本字段无效");
         return value.asString();
     }
 

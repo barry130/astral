@@ -17,8 +17,13 @@ import tools.jackson.databind.ObjectMapper;
 class QtSourceServiceReportTest {
     private final QtSourceReportMapper reports = mock(QtSourceReportMapper.class);
     private final QtSourceReleaseMapper releases = mock(QtSourceReleaseMapper.class);
-    private final QtSourceService service = new QtSourceService(releases, reports, new ObjectMapper(), null,
-            Validation.buildDefaultValidatorFactory().getValidator(), null);
+    private final QtSourceService service = new QtSourceService(
+            releases,
+            reports,
+            new ObjectMapper(),
+            null,
+            Validation.buildDefaultValidatorFactory().getValidator(),
+            null);
 
     private QtSourceReportDto request() {
         var request = new QtSourceReportDto();
