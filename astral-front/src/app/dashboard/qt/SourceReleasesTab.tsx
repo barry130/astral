@@ -81,16 +81,19 @@ export default function SourceReleasesTab() {
   }, [channel, page, platform]);
 
   useEffect(() => {
+    const requests = listSeq;
     void load();
-    return () => { listSeq.current++; };
+    return () => { requests.current++; };
   }, [load]);
 
   useEffect(() => {
+    const dialogs = dialogSeq;
+    const previews = previewSeq;
     let alive = true;
     fetchDictOptions(['qt_update_platform', 'qt_update_channel', 'qt_source_report_result', 'qt_source_release_state'])
       .then(result => { if (alive) setDict(result); })
       .catch(() => {});
-    return () => { alive = false; dialogSeq.current++; previewSeq.current++; };
+    return () => { alive = false; dialogs.current++; previews.current++; };
   }, []);
 
   function closeEditor() {

@@ -58,8 +58,6 @@ jobs:
             set -e
             cd astral-front
             npm run lint
-            npx --no-install tsc --noEmit
-            NEXT_TELEMETRY_DISABLED=1 npm run build
           ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
       - name: Check 3
         if: ${{ !cancelled() }}

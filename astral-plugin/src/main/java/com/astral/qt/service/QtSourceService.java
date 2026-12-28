@@ -77,9 +77,12 @@ public class QtSourceService {
             }
         }
         List<QtPluginEntry> plugins = new ArrayList<>();
+        Map<String, List<Long>> revokedVersions = new TreeMap<>();
         for (var group : groups.values()) {
             List<Long> revoked = group.stream().filter(QtSourceService::bad)
                     .map(QtSourceRelease::getSourceVersionCode).distinct().toList();
+            // Revocation remains visible even if there is no eligible replacement.
+            if (!revoked.isEmpty()) revokedVersions.put(group.getFirst().getPluginId(), revoked);
             Long rollback = bad(group.getFirst()) ? group.getFirst().getRollbackTo() : null;
             for (var row : group) {
                 if (revoked.contains(row.getSourceVersionCode()) ||
@@ -93,7 +96,7 @@ public class QtSourceService {
                 }
             }
         }
-        return new QtSourceManifestVo(plugins);
+        return new QtSourceManifestVo(4, 2, List.copyOf(plugins), revokedVersions);
     }
 
     public void recordReport(QtSourceReportDto dto) {
@@ -230,7 +233,6 @@ public class QtSourceService {
         locked(() -> {
             var row = require(id);
             if (!published(row) || bad(row)) throw new QtException("只能撤销正在发布的版本");
-            ensureNotTarget(row);
             if (rollbackTo != null) {
                 var target = releaseMapper.selectOne(releases()
                         .eq(QtSourceRelease::getPluginId, row.getPluginId())
@@ -242,7 +244,24 @@ public class QtSourceService {
                         || !platforms(target).containsAll(platforms(row))) {
                     throw new QtException("请指定同一插件、同渠道且覆盖所选系统的已发布旧版本");
                 }
+                for (Long platform : platforms(row)) {
+                    String key = platform.toString();
+                    List<Long> old = codes(target).get(key);
+                    List<Long> current = codes(row).get(key);
+                    if (old != null && !old.isEmpty()
+                            && (current == null || current.isEmpty() || !old.containsAll(current))) {
+                        throw new QtException("回退版本未覆盖当前投放的应用版本");
+                    }
+                }
             }
+            // A bad rollback target must itself be revocable. Repoint dependants atomically.
+            releaseMapper.update(null, new LambdaUpdateWrapper<QtSourceRelease>()
+                    .eq(QtSourceRelease::getPluginId, row.getPluginId())
+                    .eq(QtSourceRelease::getChannel, row.getChannel())
+                    .eq(QtSourceRelease::getRollbackTo, row.getSourceVersionCode())
+                    .eq(QtSourceRelease::getIsBad, 1)
+                    .set(QtSourceRelease::getRollbackTo, rollbackTo)
+                    .set(QtSourceRelease::getUpdateTime, LocalDateTime.now()));
             update(patch(id).set(QtSourceRelease::getIsBad, 1).set(QtSourceRelease::getRollbackTo, rollbackTo));
             return null;
         });

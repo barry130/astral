@@ -296,6 +296,24 @@ class AdminHttpAcceptanceTest {
         assertEquals(1, request("GET", path, null, Map.of()).body().path("data").path("plugins").size());
         assertEquals(2, request("GET", path.replace("312", "313"), null, Map.of())
                 .body().path("data").path("plugins").size());
+        // Revoke a rollback target after it has already been selected for a newer release.
+        for (long offset : List.of(1L, 2L)) {
+            var saved = json.readTree(database.queryForObject(
+                    "SELECT artifacts FROM qt_source_release WHERE id=982012", String.class));
+            var entry = (tools.jackson.databind.node.ObjectNode) saved;
+            entry.put("versionCode", version - offset);
+            entry.put("sha256", (offset == 1 ? "b" : "c").repeat(64));
+            database.update(sql, 982012L + offset, "quietmusic.qq", version - offset, "2.0", "1103", entry.toString());
+            assertReply(request("POST", root + "/" + (982012L + offset) + "/publish", null, admin.headers(true)), 200, 200);
+        }
+        for (long offset : List.of(0L, 1L, 2L)) {
+            String rollback = offset == 2 ? "" : "?rollbackTo=" + (version - offset - 1);
+            assertReply(request("POST", root + "/" + (982012L + offset) + "/bad" + rollback, null, admin.headers(true)), 200, 200);
+            var state = request("GET", path, null, Map.of()).body().path("data");
+            assertEquals(offset + 1, state.path("revokedVersions").path("quietmusic.qq").size());
+            if (offset < 2) assertEquals(version - offset - 1, state.path("plugins").get(0).path("versionCode").asLong());
+            else assertTrue(state.path("plugins").isEmpty());
+        }
     }
 
     @Test

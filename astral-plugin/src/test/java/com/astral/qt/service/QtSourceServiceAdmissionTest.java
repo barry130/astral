@@ -81,6 +81,16 @@ class QtSourceServiceAdmissionTest {
     }
 
     @Test
+    void revokedVersionsAreVisibleEvenWhenNoReplacementIsAvailable() {
+        var bad = row("wyy", 9, "stable");
+        bad.setIsBad(1);
+        when(mapper.selectList(any())).thenReturn(List.of(bad));
+        var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"));
+        assertTrue(result.plugins().isEmpty());
+        assertEquals(Map.of("quietmusic.wyy", List.of(9L)), result.revokedVersions());
+    }
+
+    @Test
     void draftsRejectStaleScopeAndDuplicateVersionUnderTheCatalogLock() {
         when(tx.getTransaction(any())).thenAnswer(inv -> new SimpleTransactionStatus());
         var row = row("qq", 2026122801L, "stable");
