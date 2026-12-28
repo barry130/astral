@@ -107,7 +107,7 @@ public class QtSourceService {
                 }
             }
         }
-        return new QtSourceManifestVo(4, 2, List.copyOf(plugins), revokedVersions);
+        return new QtSourceManifestVo(4, 2, plugins, revokedVersions);
     }
 
     public void recordReport(QtSourceReportDto dto) {

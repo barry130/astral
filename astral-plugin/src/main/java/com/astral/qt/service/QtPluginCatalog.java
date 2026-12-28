@@ -114,9 +114,9 @@ public class QtPluginCatalog {
     }
 
     List<QtPluginEntry> parse(JsonNode root, String tag) {
+        if (root == null) throw new QtException("官方目录为空");
         require(
-                root != null
-                        && number(root, "schema") == 4
+                number(root, "schema") == 4
                         && number(root, "hostApiVersion") == 2
                         && tag.equals(root.path("tag").asString("")),
                 "官方目录标签或协议不符");
@@ -178,7 +178,7 @@ public class QtPluginCatalog {
                 2,
                 code,
                 string(item, "versionName", 64),
-                List.copyOf(systems),
+                systems,
                 permissions,
                 url,
                 hash,

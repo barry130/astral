@@ -77,6 +77,7 @@ class QtPluginCatalogTest {
         for (String text : new String[] {"{}", "{\"schema\":3}", "[]", "{\"schema\":4,\"hostApiVersion\":1}"}) {
             assertThrows(QtException.class, () -> catalog.parse(mapper.readTree(text), TAG));
         }
+        assertThrows(QtException.class, () -> catalog.parse(null, TAG));
         assertNotNull(new QtPluginCatalog(mapper));
     }
 }

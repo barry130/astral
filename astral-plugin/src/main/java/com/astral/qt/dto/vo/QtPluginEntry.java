@@ -18,6 +18,13 @@ public record QtPluginEntry(
         long size,
         List<String> notes,
         List<Long> revokedVersions) {
+    public QtPluginEntry {
+        systems = List.copyOf(systems);
+        permissions = List.copyOf(permissions);
+        notes = List.copyOf(notes);
+        revokedVersions = List.copyOf(revokedVersions);
+    }
+
     public QtPluginEntry forDevices(List<Long> devices, String message, List<Long> revoked) {
         return new QtPluginEntry(
                 id,

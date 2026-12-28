@@ -119,6 +119,10 @@ class QtSourceServiceAdmissionTest {
         var tester = service.buildManifest(1101L, 312L, 2L, Set.of("beta", "stable"));
         assertEquals(8L, tester.plugins().getFirst().versionCode());
         assertFalse(json.writeValueAsString(tester).contains("appVersionCodes"));
+        assertThrows(UnsupportedOperationException.class, () -> result.plugins().clear());
+        var plugin = result.plugins().getLast();
+        assertThrows(UnsupportedOperationException.class, () -> plugin.systems().clear());
+        assertThrows(UnsupportedOperationException.class, () -> plugin.revokedVersions().clear());
     }
 
     @Test
@@ -129,6 +133,9 @@ class QtSourceServiceAdmissionTest {
         var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"));
         assertTrue(result.plugins().isEmpty());
         assertEquals(Map.of("quietmusic.wyy", List.of(9L)), result.revokedVersions());
+        var revoked = result.revokedVersions();
+        assertThrows(UnsupportedOperationException.class, () -> revoked.get("quietmusic.wyy").clear());
+        assertThrows(UnsupportedOperationException.class, revoked::clear);
     }
 
     @Test
