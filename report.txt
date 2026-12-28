@@ -1,0 +1,71 @@
+5b5e8b6a766440f7c442736d4ddf194d813a1089 success 52313885103
+== step-1.log
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.990 s -- in com.astral.common.http.BoundedHttpTransportTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.225 s -- in com.astral.qt.service.QtPluginDnsTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.092 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.379 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.astral.qt.service.CnbCatalogProbeTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+docker.io/library/eclipse-temurin:25-jre-alpine
+DNS cnb.cool answers=1 all-public=true
+DNS asset.cnb.cool answers=1 all-public=true
+CNB all direct catalog=8 verified=8
+DNS cnb.cool unknown-host
+DNS asset.cnb.cool unknown-host
+14:21:46.642 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 域名解析失败 retry=DoH
+14:21:46.989 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:21:47.645 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 域名解析失败 retry=DoH
+14:21:47.951 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+14:21:49.104 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 域名解析失败 retry=DoH
+14:21:49.216 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:21:49.870 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 域名解析失败 retry=DoH
+14:21:50.129 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+14:21:51.268 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 域名解析失败 retry=DoH
+14:21:51.286 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:21:51.925 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 域名解析失败 retry=DoH
+14:21:51.941 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+CNB empty direct catalog=8 verified=1
+DNS cnb.cool answers=1 all-public=false
+DNS asset.cnb.cool answers=1 all-public=false
+14:21:53.806 [outbound-http-resolver-0] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool rejected=benchmark-or-fake-ip count=1
+14:21:53.809 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:21:54.147 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:21:54.809 [outbound-http-resolver-3] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool rejected=benchmark-or-fake-ip count=1
+14:21:54.810 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:21:54.826 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+14:21:55.984 [outbound-http-resolver-6] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool rejected=benchmark-or-fake-ip count=1
+14:21:55.984 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:21:56.000 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:21:57.461 [outbound-http-resolver-9] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool rejected=benchmark-or-fake-ip count=1
+14:21:57.461 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:21:57.478 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+14:21:58.626 [outbound-http-resolver-12] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool rejected=benchmark-or-fake-ip count=1
+14:21:58.626 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:21:58.706 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:21:59.353 [outbound-http-resolver-15] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool rejected=benchmark-or-fake-ip count=1
+14:21:59.353 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:21:59.371 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+CNB reserved direct catalog=8 verified=1
+DNS cnb.cool answers=2 all-public=false
+DNS asset.cnb.cool answers=1 all-public=false
+14:22:01.287 [outbound-http-resolver-0] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool rejected=benchmark-or-fake-ip count=2
+14:22:01.290 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:22:01.627 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:22:02.288 [outbound-http-resolver-3] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool rejected=benchmark-or-fake-ip count=1
+14:22:02.288 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:22:02.309 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+14:22:03.507 [outbound-http-resolver-6] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool rejected=benchmark-or-fake-ip count=2
+14:22:03.507 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:22:03.529 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:22:04.193 [outbound-http-resolver-9] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool rejected=benchmark-or-fake-ip count=1
+14:22:04.193 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:22:04.211 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+14:22:05.389 [outbound-http-resolver-12] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool rejected=benchmark-or-fake-ip count=2
+14:22:05.389 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:22:05.407 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=cnb.cool resolved=DoH count=1
+14:22:06.062 [outbound-http-resolver-15] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool rejected=benchmark-or-fake-ip count=1
+14:22:06.062 [main] WARN com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool cause=系统 DNS 返回空结果或非公网地址 retry=DoH
+14:22:06.078 [main] INFO com.astral.qt.service.QtPluginDns -- QT_CNBDNS host=asset.cnb.cool resolved=DoH count=1
+CNB mixed direct catalog=8 verified=1
