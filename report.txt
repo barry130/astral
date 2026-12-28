@@ -1,20 +1,34 @@
-086182730c97b534bb4faada014e9a634bd5f2e0 success 52247399469
+498d30be98ec7be9fdedd5a351fa1ea93e7b9f9f success 52248642894
 == step-1.log
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.381 s -- in com.astral.plugin.core.PluginIsolationTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.205 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.331 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.477 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.215 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.464 s -- in com.astral.qt.service.QtDakaPersistenceTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
-[INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.06 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
-[INFO] BUILD SUCCESS
-[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.06 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+
+added 342 packages in 16s
+src/app/dashboard/qt/page.tsx 251ms (unchanged)
+src/lib/perm.ts 8ms (unchanged)
+src/components/admin/NoticeManagement.tsx 59ms (unchanged)
+src/api/qt.ts 19ms
+src/app/dashboard/qt/SourceReleasesTab.tsx 58ms
+ astral-front/src/api/qt.ts                         |  13 +-
+ .../src/app/dashboard/qt/SourceReleasesTab.tsx     | 562 ++++++++++++++++-----
+ .../astral/qt/controller/QtAdminController.java    |   8 +-
+ .../com/astral/qt/controller/QtAppController.java  |   7 +-
+ .../astral/qt/controller/QtAppUserController.java  |   2 +-
+ .../java/com/astral/qt/dto/vo/QtPluginEntry.java   |  16 +-
+ .../com/astral/qt/dto/vo/QtSourceManifestVo.java   |   3 +-
+ .../com/astral/qt/mapper/QtPluginRoutesMapper.java |   3 +-
+ .../com/astral/qt/service/QtPluginCatalog.java     | 102 +++-
+ .../astral/qt/service/QtPluginRoutesService.java   |  58 ++-
+ .../com/astral/qt/service/QtSourceService.java     |  90 ++--
+ .../java/com/astral/qt/service/QtUserService.java  |   4 +-
+ .../astral/qt/service/QtPluginCatalogHttpTest.java |  20 +-
+ .../com/astral/qt/service/QtPluginCatalogTest.java |  16 +-
+ .../qt/service/QtSourceServiceAdmissionTest.java   |  67 ++-
+ .../qt/service/QtSourceServiceReportTest.java      |   9 +-
+ .../server/acceptance/AdminHttpAcceptanceTest.java | 140 +++--
+ 17 files changed, 856 insertions(+), 264 deletions(-)
+[ci/plugin-v2-a-20261228 0457275] style: format changed plugin files with the repository tools
+ 17 files changed, 856 insertions(+), 264 deletions(-)
+remote: 
+remote: Create a pull request for 'ci/plugin-format-a-20261228' on GitHub by visiting:        
+remote: 
+ * [new branch]      HEAD -> ci/plugin-format-a-20261228
+0457275a7a4734d8d96ff6c4726452fc276b80de
