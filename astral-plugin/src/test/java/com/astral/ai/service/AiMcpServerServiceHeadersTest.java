@@ -15,6 +15,10 @@ import com.astral.ai.entity.AiMcpServerEntity;
 import com.astral.ai.mapper.AiMcpServerMapper;
 import com.astral.ai.mapper.AiToolMapper;
 import com.astral.ai.security.AiMcpHeaderSecurity;
+import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import tools.jackson.databind.node.ObjectNode;
@@ -30,6 +34,12 @@ import tools.jackson.databind.node.ObjectNode;
 class AiMcpServerServiceHeadersTest {
 
     private static final Long SERVER_ID = 813L;
+
+    @BeforeAll
+    static void initTableInfo() {
+        TableInfoHelper.initTableInfo(
+                new MapperBuilderAssistant(new MybatisConfiguration(), "ai-mcp-header-test"), AiMcpServerEntity.class);
+    }
 
     private static AiProperties properties(String kek) {
         AiProperties properties = new AiProperties();

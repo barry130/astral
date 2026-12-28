@@ -35,6 +35,7 @@ import com.astral.qt.dto.vo.QtUserInfoVo;
 import com.astral.qt.service.QtDakaService;
 import com.astral.qt.service.QtLikeService;
 import com.astral.qt.service.QtMediaService;
+import com.astral.qt.service.QtPluginRoutesService;
 import com.astral.qt.service.QtUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -56,6 +57,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 轻听用户端控制器（App，新路径 /api/v1/app/user）
@@ -86,6 +88,9 @@ public class QtAppUserController {
 
     @Resource
     private QtMediaService mediaService;
+
+    @Resource
+    private QtPluginRoutesService pluginRoutes;
 
     /**
      * 登录防爆破三件套与管理端对齐：IP 限流（@RateLimit）、失败锁定（service 层 LoginFailureStore）、
@@ -135,6 +140,22 @@ public class QtAppUserController {
     public Result<QtUserInfoVo> me(@RequestHeader(value = "satoken", required = false) String satoken) {
         Long userId = currentUserId(satoken);
         return Result.success(userService.getUserInfoByToken(userId, satoken));
+    }
+
+    @Operation(summary = "读取本人的插件线路偏好")
+    @RequiresPermission(value = "user:profile:view", name = "用户资料查看", description = "App 端查看本人资料、角色与权限列表")
+    @GetMapping("/plugin-routes")
+    public Result<QtPluginRoutesService.Settings> readPluginRoutes(
+            @RequestHeader(value = "satoken", required = false) String satoken) {
+        return Result.success(pluginRoutes.read(currentUserId(satoken)));
+    }
+
+    @Operation(summary = "保存本人的官方插件线路偏好")
+    @RequiresPermission(value = "user:profile:edit", name = "用户资料编辑", description = "App 端修改本人资料、头像上传与直传回执")
+    @PostMapping("/plugin-routes")
+    public Result<QtPluginRoutesService.Settings> savePluginRoutes(
+            @RequestHeader(value = "satoken", required = false) String satoken, @RequestBody JsonNode request) {
+        return Result.success(pluginRoutes.write(currentUserId(satoken), request));
     }
 
     @Operation(summary = "退出登录")

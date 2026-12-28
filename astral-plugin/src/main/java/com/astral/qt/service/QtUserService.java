@@ -18,6 +18,7 @@ import com.astral.qt.dto.QtRegisterDto;
 import com.astral.qt.dto.QtSendEmailDto;
 import com.astral.qt.dto.QtUpdateUserDto;
 import com.astral.qt.dto.vo.QtUserInfoVo;
+import com.astral.qt.mapper.QtPluginRoutesMapper;
 import com.astral.system.notify.NotifyEventRegistry;
 import com.astral.system.notify.NotifyPublisher;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
@@ -36,6 +37,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 轻听用户服务
@@ -52,6 +54,9 @@ public class QtUserService extends ServiceImpl<UserMapper, User> {
 
     @Resource
     private UserMapper userMapper;
+
+    @Resource
+    private QtPluginRoutesMapper routesMapper;
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
@@ -134,6 +139,7 @@ public class QtUserService extends ServiceImpl<UserMapper, User> {
      * @param userId   当前登录用户
      * @param password 登录密码（注销属高危操作，必须凭密码确认）
      */
+    @Transactional(rollbackFor = Exception.class)
     public void deactivate(Long userId, String password) {
         User user = userMapper.selectById(userId);
         if (user == null) {
@@ -157,6 +163,7 @@ public class QtUserService extends ServiceImpl<UserMapper, User> {
                         .set(User::getAvatar, null)
                         .set(User::getDeviceId, null)
                         .set(User::getUpdateTime, java.time.LocalDateTime.now()));
+        routesMapper.remove(userId);
         StpUtil.kickout(userId);
     }
 

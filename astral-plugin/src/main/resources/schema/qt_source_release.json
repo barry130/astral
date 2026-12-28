@@ -1,6 +1,6 @@
 {
   "tableName": "qt_source_release",
-  "tableComment": "音源包发布记录(一个包可服务多个平台,版本号由后端生成)",
+  "tableComment": "音乐平台插件发布记录",
   "moduleName": "qt",
   "className": "QtSourceRelease",
   "fields": [
@@ -15,11 +15,19 @@
       "mybatisPlusIdType": "INPUT"
     },
     {
+      "columnName": "plugin_id",
+      "fieldName": "pluginId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "官方插件标识（历史记录为空）",
+      "length": 80
+    },
+    {
       "columnName": "source_version_code",
       "fieldName": "sourceVersionCode",
       "fieldType": "Long",
       "jdbcType": "BIGINT",
-      "comment": "音源包版本号(yyyyMMddNN,后端生成,更新判定的唯一依据)",
+      "comment": "独立插件版本号（与签名文件一致）",
       "isRequired": true
     },
     {
@@ -27,7 +35,7 @@
       "fieldName": "sourceVersionName",
       "fieldType": "String",
       "jdbcType": "VARCHAR",
-      "comment": "音源包版本名(yyyy.MM.dd.N,后端由版本号派生,仅展示)",
+      "comment": "插件展示版本",
       "length": 64
     },
     {
@@ -35,7 +43,7 @@
       "fieldName": "platforms",
       "fieldType": "String",
       "jdbcType": "VARCHAR",
-      "comment": "适用平台(逗号分隔,1101安卓/1102iOS/1103Windows)",
+      "comment": "适用系统编号（1101 至 1106，逗号分隔）",
       "isRequired": true,
       "length": 64
     },
@@ -44,9 +52,9 @@
       "fieldName": "hostApiVersion",
       "fieldType": "Long",
       "jdbcType": "BIGINT",
-      "comment": "需要的宿主契约版本(高于客户端支持上限则不加载)",
+      "comment": "宿主协议版本",
       "isRequired": true,
-      "defaultValue": "1"
+      "defaultValue": "2"
     },
     {
       "columnName": "app_version_codes",
@@ -62,7 +70,7 @@
       "fieldName": "channel",
       "fieldType": "String",
       "jdbcType": "VARCHAR",
-      "comment": "发布渠道(stable正式,所有用户可收到/beta测试,仅拥有qt:source:channel:beta权限的用户可见)",
+      "comment": "发布渠道（stable 或 beta）",
       "isRequired": true,
       "defaultValue": "stable",
       "length": 16
@@ -80,7 +88,7 @@
       "fieldName": "artifacts",
       "fieldType": "String",
       "jdbcType": "TEXT",
-      "comment": "产物清单(JSON数组,当前生效全集:[{path,version,url}])",
+      "comment": "单个插件的已验签目录条目（JSON）",
       "isRequired": true,
       "defaultValue": ""
     },
@@ -96,7 +104,7 @@
       "fieldName": "isBad",
       "fieldType": "Integer",
       "jdbcType": "SMALLINT",
-      "comment": "是否标记坏包(1-是,客户端回退并拉黑该版本)",
+      "comment": "已撤销的插件版本",
       "isRequired": true,
       "defaultValue": "0"
     },
@@ -114,7 +122,7 @@
       "fieldName": "publishedAt",
       "fieldType": "LocalDateTime",
       "jdbcType": "TIMESTAMP",
-      "comment": "发布时间(未发布为空,manifest 里作为 publishedAt 返回)"
+      "comment": "首次发布时间"
     },
     {
       "columnName": "create_time",
@@ -135,8 +143,9 @@
   ],
   "indexes": [
     {
-      "indexName": "uk_qt_source_release_code",
+      "indexName": "uk_qt_plugin_release_code",
       "columns": [
+        "plugin_id",
         "source_version_code",
         "channel"
       ],

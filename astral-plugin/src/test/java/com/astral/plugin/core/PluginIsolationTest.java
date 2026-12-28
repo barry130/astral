@@ -77,6 +77,7 @@ class PluginIsolationTest {
                 "/api/v1/app/update",
                 "/api/v1/app/github/accels",
                 "/api/v1/app/version/check",
+                "/api/v1/app/source/plugins",
                 "/api/v1/app/source/manifest",
                 "/api/v1/admin/qt/users")) {
             assertThrows(

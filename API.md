@@ -337,6 +337,10 @@
 | POST | `/like/song` | 收藏/取消收藏单曲 |
 | POST | `/like/playlist` | 收藏/取消收藏歌单 |
 | POST | `/like/batch` | 批量收藏/取消（单批≤200） |
+| GET | `/plugin-routes` | 读取本人平台插件的公开偏好，需 `user:profile:view` |
+| POST | `/plugin-routes` | 按平台合并本人的公开偏好，需 `user:profile:edit` |
+
+偏好快照为 `{"schema":1,"revision":0,"routes":{}}`。提交时带最近读取的 revision 和本次修改平台的完整公开设置，例如 `{"schema":1,"revision":0,"routes":{"wyy":{"order":["official:wyy"],"fallback":[]}}}`。未提交的平台沿用原设置，显式空列表表示清空。服务端只接收内置线路、用途、音质、换源与公开数据偏好。账号授权、自定义标识、请求模板、凭据和 URL 禁止上传。版本冲突返回业务码 409，客户端须重新读取并确认。
 
 ### 7.2 App 公共 `/api/v1/app`（免认证）
 | 方法 | URL | 作用 |
@@ -344,8 +348,13 @@
 | GET | `/update?type=&version=&channel=` | APK 更新信息（type=1101/1102） |
 | GET | `/version/check?type=&version=&versionName=` | 校验是否官方版本 |
 | GET | `/github/accels` | GitHub 加速节点列表 |
-| GET | `/source/manifest?platform=` | 音源包清单 |
-| POST | `/source/report` | 音源包可用性上报 |
+| GET | `/source/plugins?platform=&appVersionCode=&hostApiVersion=2` | 获取适配设备与可见渠道的插件目录 |
+| GET | `/source/manifest` | 旧客户端固定收到协议 3 的空发行结果，保持本机已装版本 |
+| POST | `/source/report` | 按官方插件、设备及版本上报加载结果 |
+
+插件目录返回 `schema: 4`、`hostApiVersion: 2`、`plugins` 和 `revokedVersions`。每项指定独立插件标识、清单、版本、下载地址、字节数和 SHA-256。即使没有可用版本，也可能有须停用的撤销记录。ETag 随可见内容变化，按登录态隔离。上报字段为 `pluginId`、`platform`、`appVersionCode`、`sourceVersionCode`、`result`（success 或 failed）和 `detail`（loaded 或 load_error）。
+
+覆盖更新顺序为先执行插件与路由表迁移、部署接口，再上架对应系统的八个签名插件，核对公开渠道目录后投放客户端。旧版安装记录只在设备读取，旧整包版本号与插件版本号分别计数。升级后在启动或恢复联网时补齐缺少的平台。
 
 ### 7.3 管理端 `/api/v1/admin/qt`（宿主管理员）
 | 方法 | URL | 作用 |
@@ -360,16 +369,17 @@
 | GET/POST/PUT/DELETE | `/github-accels[/{id}]` | 加速节点 CRUD |
 | POST | `/github-accels/cache/evict` | 失效加速节点缓存 |
 | POST | `/github-accels/probe` | 探测节点可用性 |
-| GET | `/source-releases` | 音源包列表 |
-| GET | `/source-releases/stats` | 音源包统计 |
-| POST | `/source-releases` | 新增音源包（artifacts 按 path 增量合并，未提交项继承上一版；已在字典 `qt_source_artifact_path` 停用的 path 不再继承） |
-| PUT | `/source-releases/{id}` | 更新音源包（同上；请求体带 `replaceArtifacts=true` 时本次 artifacts 即当前生效全集，未提交的 path 会被删除） |
-| POST | `/source-releases/{id}/publish` | 发布 |
-| POST | `/source-releases/{id}/unpublish` | 取消发布 |
-| POST | `/source-releases/{id}/bad` | 标记异常 |
-| DELETE | `/source-releases/{id}` | 删除音源包 |
+| GET | `/source-releases/catalog?tag=plugins-YYYYMMDDnn` | 从官方目录预览可发布的平台与文件摘要 |
+| GET | `/source-releases` | 分页查询平台插件 |
+| GET | `/source-releases/stats` | 按插件汇总加载结果 |
+| POST | `/source-releases` | 提交 catalogTag、pluginId、sha256、platforms、appVersionCodes、channel 和 notes |
+| PUT | `/source-releases/{id}` | 调整可编辑版本的投放条件或说明 |
+| POST | `/source-releases/{id}/publish` | 发布该插件版本 |
+| POST | `/source-releases/{id}/unpublish` | 取消投放 |
+| POST | `/source-releases/{id}/bad?rollbackTo=` | 撤销问题版本，可指定同一插件的可用旧版本号 |
+| DELETE | `/source-releases/{id}` | 删除可清理的发布记录 |
 
-音源包 artifacts 条目除 `path` / `version` / `url` 外，manifest 还会直发服务端维护的包头字段 `packId` / `packVersionCode` / `packVersionName`（由 `QtPackHeaderProbe` 从产物首行 `/*__QT_PACK__*/` 包头探测回填：建单/编辑后异步补齐，发布前同步补齐；管理端上送的这三个字段一律忽略，url 未变的条目继承旧探测值）。客户端（qt-pc / qt-uniappx）优先用它们直接比版、免 Range 探测；字段缺失（旧服务端发的旧 release）时回退客户端自行探测。
+服务端按官方标签和摘要重新核对目录与插件签名。每个平台独立发布，历史记录保留。发布渠道为 stable 或 beta。表结构变更见 Flyway `V20261228001` 和 `V20261228002`。
 
 ---
 

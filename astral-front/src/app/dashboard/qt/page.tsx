@@ -603,7 +603,7 @@ function QtAdminContent() {
       <PageHeader
         className="shrink-0"
         title="轻听 API 管理"
-        description="管理轻听的版本更新、音源包、下载加速与曲风推荐。"
+        description="管理轻听的版本更新、音乐平台插件、下载加速与曲风推荐。"
         actions={
           (qtTab === 'updates' || qtTab === 'github-accels' || qtTab === 'overview') && (
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh}>
@@ -679,7 +679,7 @@ function QtAdminContent() {
             },
             {
               key: 'source-releases',
-              label: '音源包',
+              label: '音乐平台插件',
               children: (
                 <Card
                   className="md:flex md:min-h-0 md:flex-1 md:flex-col"

@@ -16,6 +16,7 @@ import com.astral.qt.service.QtSourceService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -31,14 +32,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 轻听 App 公共控制器
- * <p>版本更新、音源包、GitHub 加速节点等公共接口免认证（公告由宿主通知模块提供）。</p>
+ * <p>版本更新、音源插件、GitHub 加速节点等公共接口免认证（公告由宿主通知模块提供）。</p>
  * <p><b>权限</b>：本控制器整体落在「App 匿名公共区」（AuthInterceptor 对
  * {@code /api/v1/app/**} 中非 {@code /user/**} 子树一律放行），游客即可访问，
  * 因此<b>不标注</b> {@code @RequiresPermission}（接口可达性无需权限）。
- * 版本更新/音源包的测试渠道属<b>结果级权限</b>，由 {@link DataScopeResolver}
+ * 版本更新/音源插件的测试渠道属<b>结果级权限</b>，由 {@link DataScopeResolver}
  * 按 token 解析可见渠道集合（{@code user:qt:update:channel:beta} / {@code user:qt:source:channel:beta}），
  * 只决定「能看见哪些渠道」，不是「能不能调用」。</p>
  */
@@ -136,22 +138,17 @@ public class QtAppController {
         update.setArtifacts(null);
     }
 
-    // ==================== 音源包热更新（SOURCE_UPDATE_DESIGN §五） ====================
-
-    /**
-     * 音源包 manifest（§2.2）：响应体包 Result（code=200，data 为 QtSourceManifestVo），
-     * 保持免认证。带 ETag/If-None-Match 协商缓存，命中直接 304，客户端零成本结束本轮检查。
-     * <p>
-     * 人群语义（复用 channel 字段）：可见渠道集合 = {stable} ∪ 用户被授予的渠道
-     * （user:qt:source:channel:beta → beta；超管为全部已登记渠道）。客户端不上送 channel，
-     * 识别方式：请求头带 satoken 时按 token 反查登录用户并解析其可见渠道集合，
-     * 无 token / token 失效一律只可见 stable。ETag 计算混入可见集合，避免同一客户端
-     * 登录态变化后拿到错误命中的 304 缓存。
-     * </p>
-     */
-    @Operation(summary = "音源包manifest（免认证+ETag/304，按 user:qt:source:channel 可见集合投放）")
+    /** 旧客户端在应用升级前仍会轮询此地址。固定返回无更新，避免把插件误识别成整包。 */
+    @Operation(summary = "旧客户端更新检查（已停止投放）", deprecated = true)
     @GetMapping("/source/manifest")
-    public ResponseEntity<String> sourceManifest(
+    public Result<ObjectNode> retiredSourceManifest() {
+        return Result.success(objectMapper.createObjectNode().put("schema", 3).putNull("release"));
+    }
+
+    /** 仅管理员授予的渠道可见；同一客户端切换账号后重新计算目录与 ETag。 */
+    @Operation(summary = "音乐平台插件目录（协议 2，按系统、应用版本和渠道投放）")
+    @GetMapping("/source/plugins")
+    public ResponseEntity<String> sourcePlugins(
             @RequestParam("platform") Long platform,
             @RequestParam(value = "appVersionCode", required = false) Long appVersionCode,
             @RequestParam(value = "hostApiVersion", required = false) Long hostApiVersion,
@@ -162,32 +159,31 @@ public class QtAppController {
         Set<String> channels =
                 dataScopeResolver.resolveChannelsByToken(satoken, PermissionChecker.QT_SOURCE_CHANNEL_SCOPE);
         QtSourceManifestVo manifest = sourceService.buildManifest(platform, appVersionCode, hostApiVersion, channels);
-        // ETag 必须按「不含 generatedAt」的稳定内容计算：generatedAt 每次请求都变，
-        // 直接对响应体做摘要会让 If-None-Match 永远不命中。稳定拷贝按包装后的结构来
-        tools.jackson.databind.node.ObjectNode data =
-                (tools.jackson.databind.node.ObjectNode) objectMapper.valueToTree(manifest);
-        data.remove("generatedAt");
-        tools.jackson.databind.node.ObjectNode stable = objectMapper.createObjectNode();
-        stable.put("code", 200);
-        stable.set("data", data);
+        var stable = objectMapper.createObjectNode();
+        stable.set("data", objectMapper.valueToTree(manifest));
         stable.put("channels", String.join(",", new TreeSet<>(channels)));
         String etag = "\"" + DigestUtil.md5Hex(objectMapper.writeValueAsString(stable)) + "\"";
         if (etag.equals(ifNoneMatch)) {
-            return ResponseEntity.status(304).eTag(etag).build();
+            return ResponseEntity.status(304)
+                    .header(HttpHeaders.CACHE_CONTROL, "private, no-cache")
+                    .varyBy("satoken")
+                    .eTag(etag)
+                    .build();
         }
         String body = objectMapper.writeValueAsString(Result.success(manifest));
         return ResponseEntity.ok()
-                .header(HttpHeaders.CACHE_CONTROL, "no-cache")
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-cache")
+                .varyBy("satoken")
                 .eTag(etag)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body);
     }
 
     /** 装载结果上报（免认证）：装机分布统计与坏包发现 */
-    @Operation(summary = "音源包装载结果上报（免认证）")
+    @Operation(summary = "音源插件装载结果上报（免认证）")
     @RateLimit(key = "ip", limit = 30, duration = 60, message = "上报过于频繁，请稍后再试")
     @PostMapping("/source/report")
-    public Result<Void> reportSource(@RequestBody QtSourceReportDto dto) {
+    public Result<Void> reportSource(@Valid @RequestBody QtSourceReportDto dto) {
         sourceService.recordReport(dto);
         return Result.success();
     }
