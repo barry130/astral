@@ -32,20 +32,9 @@ jobs:
             mvn -B -ntp -pl astral-plugin -am -Dtest=CnbCatalogProbeTest,QtPluginCatalogTest,QtPluginCatalogHttpTest,QtPluginDnsTest,BoundedHttpTransportTest -Dsurefire.failIfNoSpecifiedTests=false test > "$RUNNER_TEMP/ci-build.log" 2>&1 || { grep -E 'ERROR|Caused by:|FAILURE' "$RUNNER_TEMP/ci-build.log" | tail -28; exit 1; }
             grep -E 'Tests run:|BUILD SUCCESS' "$RUNNER_TEMP/ci-build.log" | tail -12
             docker pull -q eclipse-temurin:25-jre-alpine
-            cat > .ci-empty <<'HOSTS'
-            127.0.0.1 localhost
-            HOSTS
-            cat > .ci-reserved <<'HOSTS'
-            127.0.0.1 localhost
-            198.18.2.1 cnb.cool
-            198.18.2.2 asset.cnb.cool
-            HOSTS
-            cat > .ci-mixed <<'HOSTS'
-            127.0.0.1 localhost
-            198.18.2.1 cnb.cool
-            114.117.137.126 cnb.cool
-            198.18.2.2 asset.cnb.cool
-            HOSTS
+            printf '%s\n' '127.0.0.1 localhost' > .ci-empty
+            printf '%s\n' '127.0.0.1 localhost' '198.18.2.1 cnb.cool' '198.18.2.2 asset.cnb.cool' > .ci-reserved
+            printf '%s\n' '127.0.0.1 localhost' '198.18.2.1 cnb.cool' '114.117.137.126 cnb.cool' '198.18.2.2 asset.cnb.cool' > .ci-mixed
             runprobe() {
               local mode=$1
               shift
