@@ -94,6 +94,7 @@ public class QtPluginCatalog {
                     Duration.ofNanos(remaining),
                     LIMIT,
                     policy);
+            System.out.println("LIVE host=" + target.getHost() + " status=" + response.status() + " size=" + response.body().length);
             if (response.status() == 200) return response.body();
             String location = response.header("location");
             if (!Set.of(301, 302, 303, 307, 308).contains(response.status()) || location.isBlank()) break;
