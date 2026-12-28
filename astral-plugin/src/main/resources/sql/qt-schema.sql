@@ -306,3 +306,11 @@ COMMENT ON COLUMN qt_source_report.result IS '装载结果（success 或 failed�
 COMMENT ON COLUMN qt_source_report.detail IS '装载阶段（loaded 或 load_error）';
 COMMENT ON COLUMN qt_source_report.create_time IS '创建时间';
 COMMENT ON COLUMN qt_source_report.update_time IS '更新时间';
+
+CREATE TABLE IF NOT EXISTS qt_plugin_routes (
+    uid BIGINT PRIMARY KEY,
+    revision BIGINT NOT NULL CHECK (revision > 0),
+    routes TEXT NOT NULL,
+    update_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+COMMENT ON TABLE qt_plugin_routes IS '用户主动同步的官方插件线路和数据偏好';

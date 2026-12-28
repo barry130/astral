@@ -11,6 +11,8 @@ import com.astral.auth.service.UserLoginMarker;
 import com.astral.common.exception.BusinessException;
 import com.astral.dao.entity.User;
 import com.astral.dao.mapper.UserMapper;
+import com.astral.qt.mapper.QtPluginRoutesMapper;
+import org.springframework.transaction.annotation.Transactional;
 import com.astral.qt.common.QtException;
 import com.astral.qt.dto.QtChangePwByEmailDto;
 import com.astral.qt.dto.QtLoginDto;
@@ -52,6 +54,9 @@ public class QtUserService extends ServiceImpl<UserMapper, User> {
 
     @Resource
     private UserMapper userMapper;
+
+    @Resource
+    private QtPluginRoutesMapper routesMapper;
 
     @Resource
     private StringRedisTemplate stringRedisTemplate;
@@ -134,6 +139,7 @@ public class QtUserService extends ServiceImpl<UserMapper, User> {
      * @param userId   当前登录用户
      * @param password 登录密码（注销属高危操作，必须凭密码确认）
      */
+    @Transactional(rollbackFor = Exception.class)
     public void deactivate(Long userId, String password) {
         User user = userMapper.selectById(userId);
         if (user == null) {
@@ -157,6 +163,7 @@ public class QtUserService extends ServiceImpl<UserMapper, User> {
                         .set(User::getAvatar, null)
                         .set(User::getDeviceId, null)
                         .set(User::getUpdateTime, java.time.LocalDateTime.now()));
+        routesMapper.remove(userId);
         StpUtil.kickout(userId);
     }
 

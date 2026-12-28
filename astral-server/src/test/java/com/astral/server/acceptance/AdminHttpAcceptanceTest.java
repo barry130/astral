@@ -280,6 +280,8 @@ class AdminHttpAcceptanceTest {
         var catalog = response.body().path("data");
         assertEquals(4, catalog.path("schema").asInt());
         assertEquals(2, catalog.path("plugins").size());
+        assertTrue(catalog.path("plugins").get(0).path("versionCode").isIntegralNumber());
+        assertTrue(catalog.path("plugins").get(0).path("systems").get(0).isIntegralNumber());
         assertEquals(1, readData(root + "?platform=1103&pluginId=" + key, admin).path("total").asInt());
         var report = Map.of("pluginId", key, "platform", 1103, "appVersionCode", 312,
                 "sourceVersionCode", version, "result", "success", "detail", "loaded");
@@ -314,6 +316,63 @@ class AdminHttpAcceptanceTest {
             if (offset < 2) assertEquals(version - offset - 1, state.path("plugins").get(0).path("versionCode").asLong());
             else assertTrue(state.path("plugins").isEmpty());
         }
+    }
+
+    private Map<String, String> signInRouteUser(String username) throws Exception {
+        Reply login = request("POST", "/api/v1/app/user/login",
+                Map.of("username", username, "password", FIXTURE_PASSWORD), Map.of());
+        assertReply(login, 200, 200);
+        return Map.of("satoken", login.body().path("data").path("token").asString());
+    }
+
+    @Test
+    void routeSettingsRejectPrivateFieldsAndRaceTwoDevicesUnderTheSameAccount() throws Exception {
+        Session admin = administrator();
+        String path = "/api/v1/app/user/plugin-routes";
+        assertReply(request("GET", path, null, Map.of()), 200, 401);
+        long uid = createUser("route_origin", "APP", admin);
+        long other = createUser("route_other", "APP", admin);
+        long role = find(readData(ROLE + "/all", admin), "isSuper", "1").path("id").asLong();
+        for (long user : List.of(uid, other)) {
+            assertReply(request("PUT", USER + "/" + user + "/roles",
+                    Map.of("roleIds", List.of(role)), admin.headers(true)), 200, 200);
+        }
+        var owner = signInRouteUser("route_origin");
+        var peer = signInRouteUser("route_other");
+        Reply empty = request("GET", path, null, owner);
+        assertReply(empty, 200, 200);
+        assertEquals(0L, empty.body().path("data").path("revision").asLong());
+        for (var invalid : List.of(
+                Map.of("customLines", List.of("https://example.invalid")),
+                Map.of("order", List.of("user:mine")),
+                Map.of("disabledData", List.of("account")),
+                Map.of("byQuality", Map.of("unknown", List.of("kw-core"))),
+                Map.of("fallback", List.of(Map.of("platform","qq","lineId","qq-tang","url","private"))),
+                Map.of("accessToken","never-store"))) {
+            var body = Map.of("schema", 1, "revision", 0, "routes", Map.of("kw", invalid));
+            assertReply(request("POST", path, body, owner), 200, 300);
+        }
+        var rule = Map.of("order", List.of("kw-mobile", "kw-core"),
+                "strategy", "quality", "byPurpose", Map.of("download:320", List.of("kw-core")),
+                "byQuality", Map.of("hires", List.of("official:kw")), "dataOrder", Map.of("lyric", List.of("wyy")),
+                "disabledData", List.of("charts"), "fallback", List.of(Map.of("platform","qq","lineId","qq-tang")));
+        var payload = Map.of("schema", 1, "revision", 0, "routes", Map.of("kw", rule));
+        try (var pool = java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor()) {
+            var first = pool.submit(() -> request("POST", path, payload, owner));
+            var second = pool.submit(() -> request("POST", path, payload, owner));
+            var replies = List.of(first.get(), second.get());
+            assertEquals(List.of(200,409), replies.stream().map(r -> r.body().path("code").asInt()).sorted().toList());
+        }
+        assertEquals(0, request("GET", path, null, peer).body().path("data").path("routes").size());
+        var add = Map.of("schema", 1, "revision", 1, "routes", Map.of("qq", Map.of("fallback", List.of())));
+        assertReply(request("POST", path, add, owner), 200, 200);
+        JsonNode snapshot = request("GET", path, null, owner).body().path("data");
+        assertTrue(snapshot.path("revision").isIntegralNumber());
+        assertEquals(2, snapshot.path("revision").asInt());
+        assertEquals("kw-mobile", snapshot.path("routes").path("kw").path("order").get(0).asString());
+        assertEquals(0, snapshot.path("routes").path("qq").path("fallback").size());
+        assertReply(request("POST", "/api/v1/app/user/deactivate", Map.of("password", FIXTURE_PASSWORD), owner), 200, 200);
+        assertEquals(0, database.queryForObject("SELECT COUNT(*) FROM qt_plugin_routes WHERE uid = ?", Integer.class, uid));
     }
 
     @Test

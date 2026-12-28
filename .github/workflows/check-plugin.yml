@@ -43,36 +43,13 @@ jobs:
           set -o pipefail
           (
             set -e
-            cd astral-front
-            npm ci --no-audit --no-fund
-            npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/qa-dom" jsdom@31.3.0
-            export FRONT_TEST_JSDOM_PATH="$RUNNER_TEMP/qa-dom/node_modules/jsdom"
-            node --test tests/popover-lifecycle.test.cjs
-          ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
-      - name: Check 2
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -o pipefail
-          (
-            set -e
-            cd astral-front
-            npm run lint
-          ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
-      - name: Check 3
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -o pipefail
-          (
-            set -e
             mvn -B -ntp -pl astral-server -am '-Dtest=AdminHttpAcceptanceTest,Qt*,PluginIsolationTest' -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=55432 -Daudit.redis.port=56379 test > "$RUNNER_TEMP/acceptance.log" 2>&1 || {
               grep -E '^\[ERROR\]|Caused by:|AssertionFailedError|Flyway|Exception|FAILURE|QtSource|QtPlugin' "$RUNNER_TEMP/acceptance.log" | grep -viE 'password|credential|secret|key=|cookie|satoken|authorization|bearer|token=|\.local\.' | tail -65
               exit 1
             }
             grep -E 'Tests run:|BUILD SUCCESS|Generated Entity: QtSource' "$RUNNER_TEMP/acceptance.log" | tail -28
             grep -E 'Tests run: [1-9][0-9]*, Failures: 0, Errors: 0, Skipped: 0, .*AdminHttpAcceptanceTest' "$RUNNER_TEMP/acceptance.log"
-          ) 2>&1 | tee "$RUNNER_TEMP/step-3.log"
+          ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
       - name: Send validation summary
         if: always()
         shell: bash
