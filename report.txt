@@ -1,22 +1,18 @@
-c1aa34566e71c93d423949565deada167f261988 success 52302962209
+309cfa075171a58e58204b11a68bb5a19c24b143 success 52304652723
 == step-1.log
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=78162
-LIVE verified quietmusic.bili
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=27641
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=62979
-LIVE verified quietmusic.migu
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=27641
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=68091
-LIVE verified quietmusic.bd
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=27641
-LIVE host=cnb.cool status=302 size=82
-LIVE host=asset.cnb.cool status=200 size=59766
-LIVE verified quietmusic.qs
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 41.61 s -- in com.astral.qt.service.CatalogLiveTest
+[INFO] Running com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.261 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Running com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.426 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Running com.astral.qt.service.CatalogLiveTest
+LIVE catalog length 27641
+LIVE verified local and online quietmusic.wyy
+LIVE verified local and online quietmusic.qq
+LIVE verified local and online quietmusic.kw
+LIVE verified local and online quietmusic.kg
+LIVE verified local and online quietmusic.bili
+LIVE verified local and online quietmusic.migu
+LIVE verified local and online quietmusic.bd
+LIVE verified local and online quietmusic.qs
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 54.52 s -- in com.astral.qt.service.CatalogLiveTest
 [INFO] BUILD SUCCESS
