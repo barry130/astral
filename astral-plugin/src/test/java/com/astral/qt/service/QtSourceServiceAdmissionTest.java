@@ -134,7 +134,7 @@ class QtSourceServiceAdmissionTest {
         assertTrue(result.plugins().isEmpty());
         assertEquals(Map.of("quietmusic.wyy", List.of(9L)), result.revokedVersions());
         var revoked = result.revokedVersions();
-        assertThrows(UnsupportedOperationException.class, () -> revoked.get("quietmusic.wyy").clear());
+        assertThrows(UnsupportedOperationException.class, revoked.get("quietmusic.wyy")::clear);
         assertThrows(UnsupportedOperationException.class, revoked::clear);
     }
 

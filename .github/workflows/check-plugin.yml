@@ -59,7 +59,7 @@ jobs:
           set -o pipefail
           (
             set -e
-            mvn -B -ntp spotless:check | tail -20
+            mvn -B -ntp spotless:check | tail -90
             mvn -B -ntp checkstyle:checkstyle-aggregate > "$RUNNER_TEMP/style.log" 2>&1 || { tail -12 "$RUNNER_TEMP/style.log"; exit 1; }
             python -c 'import xml.etree.ElementTree as et,os,collections; t=et.parse("target/checkstyle-result.xml");print("Total style",len(t.findall(".//error")));[print(os.path.basename(x.get("name")),len(x),dict(collections.Counter((e.get("severity"),e.get("source").split(".")[-1]) for e in x))) for x in t.findall(".//file") if len(x) and os.path.basename(x.get("name")) in ["AiMcpServerServiceHeadersTest.java","QtSourceRelease.java","QtSourceReport.java","QtSourceReleaseMapper.java","QtPluginEntry.java","QtSourceManifestVo.java","QtSourceReportDto.java","QtSourceReleaseCreateDto.java","QtSourceReleaseVo.java","QtPluginCatalog.java","QtSourceService.java","QtAppController.java","QtAdminController.java","PluginIsolationTest.java","QtPlugin.java","QtSourceServiceAdmissionTest.java","QtSourceServiceReportTest.java","QtPluginCatalogTest.java","QtPluginCatalogHttpTest.java","page.tsx","perm.ts","NoticeManagement.tsx","MusicToolProvider.java","DataScopeResolver.java","qt.ts","SourceReleasesTab.tsx","AdminHttpAcceptanceTest.java","QtPluginRoutesMapper.java","QtPluginRoutesService.java","QtAppUserController.java","QtUserService.java"]]'
             mvn -B -ntp spotbugs:spotbugs | tail -18
