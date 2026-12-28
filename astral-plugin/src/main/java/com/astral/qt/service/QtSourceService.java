@@ -167,6 +167,24 @@ public class QtSourceService {
         return catalog.list(tag);
     }
 
+    public QtPluginEntry previewLocal(String content) {
+        return catalog.local(content);
+    }
+
+    private QtPluginEntry verifiedPlugin(QtSourceReleaseCreateDto dto) {
+        if (dto.getPluginId() == null || dto.getSha256() == null) throw new QtException("必须先选择一个插件");
+        if (dto.getLocalFile() == null) {
+            if (dto.getCatalogTag() == null) throw new QtException("缺少插件发行标签");
+            return catalog.verified(dto.getCatalogTag(), dto.getPluginId(), dto.getSha256());
+        }
+        if (dto.getCatalogTag() != null) throw new QtException("本地文件和在线目录只能选择一种");
+        var plugin = catalog.local(dto.getLocalFile());
+        if (!plugin.id().equals(dto.getPluginId()) || !plugin.sha256().equals(dto.getSha256())) {
+            throw new QtException("插件与预览内容不一致，请重新选择文件");
+        }
+        return plugin;
+    }
+
     private <T> T locked(Supplier<T> work) {
         return new TransactionTemplate(transactions).execute(status -> {
             releaseMapper.lockCatalog();
@@ -176,11 +194,8 @@ public class QtSourceService {
 
     public QtSourceReleaseVo createRelease(QtSourceReleaseCreateDto dto) {
         validate(dto);
-        if (dto.getCatalogTag() == null || dto.getPluginId() == null || dto.getSha256() == null) {
-            throw new QtException("必须先选择目录中的一个插件");
-        }
-        // Download and verify before acquiring the catalog lock.
-        var plugin = catalog.verified(dto.getCatalogTag(), dto.getPluginId(), dto.getSha256());
+        // Verify the same bytes again before acquiring the catalog lock. Only metadata is persisted.
+        var plugin = verifiedPlugin(dto);
         return locked(() -> {
             validateScope(dto, plugin);
             unique(plugin, dto.getChannel(), null);
@@ -203,7 +218,10 @@ public class QtSourceService {
 
     public void updateRelease(Long id, QtSourceReleaseCreateDto dto) {
         validate(dto);
-        if (dto.getCatalogTag() != null || dto.getPluginId() != null || dto.getSha256() != null) {
+        if (dto.getCatalogTag() != null
+                || dto.getPluginId() != null
+                || dto.getSha256() != null
+                || dto.getLocalFile() != null) {
             throw new QtException("编辑投放条件不能更换插件");
         }
         locked(() -> {

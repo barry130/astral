@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import lombok.Data;
 
-/** 创建时必须指定目录标签、插件和预览摘要。编辑仅提交投放条件及说明。 */
+/** 创建时需提供目录标签或本地官方文件，以及插件 ID 和预览摘要。编辑仅提交投放条件及说明。 */
 @Data
 public class QtSourceReleaseCreateDto {
     @Pattern(regexp = "plugins-[0-9]{10,12}")
@@ -19,6 +19,10 @@ public class QtSourceReleaseCreateDto {
 
     @Pattern(regexp = "[a-f0-9]{64}")
     private String sha256;
+
+    @lombok.ToString.Exclude
+    @Size(max = 5592408)
+    private String localFile;
 
     @NotEmpty
     @Size(max = 6)

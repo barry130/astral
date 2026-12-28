@@ -53,13 +53,17 @@ class QtPluginCatalogTest {
             assertEquals(url, uri.toString());
             return bytes;
         });
-        assertEquals(
-                "quietmusic.wyy", catalog.verified(TAG, "quietmusic.wyy", hash).id());
+        var remote = catalog.verified(TAG, "quietmusic.wyy", hash);
+        assertEquals("quietmusic.wyy", remote.id());
+        var offline = new QtPluginCatalog(mapper, signer.getPublic(), uri -> fail("local import used network"));
+        assertEquals(remote, offline.local(Base64.getEncoder().encodeToString(bytes)));
+        assertThrows(QtException.class, () -> offline.local("***"));
         assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.wyy", "a".repeat(64)));
         row.put("name", "目录被修改");
         assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.wyy", hash));
         row.put("name", "网易云音乐");
         bytes[content.indexOf("var") - 20] ^= 1;
+        assertThrows(QtException.class, () -> offline.local(Base64.getEncoder().encodeToString(bytes)));
         String modified =
                 HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
         row.put("sha256", modified);
@@ -79,5 +83,12 @@ class QtPluginCatalogTest {
         }
         assertThrows(QtException.class, () -> catalog.parse(null, TAG));
         assertNotNull(new QtPluginCatalog(mapper));
+        var unavailable = new QtPluginCatalog(mapper, null, uri -> {
+            throw new java.io.IOException("private network details");
+        });
+        String message =
+                assertThrows(QtException.class, () -> unavailable.list(TAG)).getMessage();
+        assertTrue(message.contains("本地"));
+        assertFalse(message.contains("private network details"));
     }
 }

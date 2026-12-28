@@ -270,6 +270,52 @@ test('the real source release page creates, publishes, edits and withdraws witho
   });
 });
 
+test('a failed CNB lookup can be replaced by a verified local file without retaining the tag or bytes after close', async () => {
+  const { pageLoad, client } = pageLoader();
+  const Page = pageLoad('app/dashboard/qt/SourceReleasesTab.tsx').default;
+  const plugin = { id: 'quietmusic.wyy', platform: 'wyy', name: '网易云音乐', versionName: '2.0.0', versionCode: 2026122801,
+    permissions: ['network'], systems: [1101, 1103], sha256: 'b'.repeat(64), notes: [], size: 9, apiVersion: 2 };
+  let draft;
+  let previews = 0;
+  client.default.defaults.adapter = async config => {
+    let data = { records: [], total: 0 };
+    let code = 200;
+    if (config.url.includes('/dict/')) data = [];
+    if (config.url.endsWith('/catalog')) code = 300;
+    if (config.url.endsWith('/catalog/local')) {
+      assert.deepEqual(JSON.parse(config.data), { localFile: 'Y2hlY2s=' });
+      previews++;
+      data = plugin;
+    }
+    if (config.url.endsWith('/source-releases') && config.method === 'post') draft = JSON.parse(config.data);
+    return { config, status: 200, statusText: 'OK', headers: {}, data: { code, data, msg: code === 300 ? 'CNB 发行站请求超时' : 'OK' } };
+  };
+  await mount(element(Page), async () => {
+    await click(button('导入插件'));
+    await React.act(async () => fill(document.querySelector('input[placeholder="plugins-YYYYMMDDNN"]'), 'plugins-2026122801'));
+    await click(button('读取目录'));
+    assert.match(document.body.textContent, /CNB 发行站请求超时/);
+    assert.ok(document.querySelector('a[href$="/tag/plugins-2026122801"]'));
+    const picker = document.querySelector('input[accept=".qtplugin"]');
+    const file = new Blob(['check']);
+    Object.defineProperty(file, 'name', { value: 'quietmusic.wyy.qtplugin' });
+    Object.defineProperty(picker, 'files', { value: [file] });
+    await React.act(async () => picker.dispatchEvent(new Event('change', { bubbles: true })));
+    assert.equal(previews, 1);
+    assert.ok(button('网易云音乐 · 2.0.0'));
+    await click(button('确定'));
+    assert.equal(draft.localFile, 'Y2hlY2s=');
+    assert.equal(draft.catalogTag, undefined);
+    assert.equal(draft.url, undefined);
+    assert.equal(draft.sha256, plugin.sha256);
+    assert.deepEqual(draft.platforms, plugin.systems);
+    await click(button('导入插件'));
+    assert.equal(button('网易云音乐 · 2.0.0'), undefined);
+    assert.ok(button('确定').disabled);
+    await click(button('取消'));
+  });
+});
+
 test('the real system configuration page can confirm deletion directly after creation', async () => {
   const { pageLoad, client } = pageLoader();
   const Page = pageLoad('app/dashboard/system/config/page.tsx').default;
