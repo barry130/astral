@@ -163,83 +163,69 @@ export const qtAdminApi = {
     request.put(`/api/v1/admin/qt/updates/${id}/artifacts`, items),
 };
 
-/** 音源包产物条目（artifacts 是「当前生效全集」，客户端按 path 比 version 决定要不要重下） */
-export interface QtSourceArtifact {
-  path: string;
-  version?: number;
-  url?: string;
+export interface QtPluginEntry {
+  id: string;
+  platform: string;
+  name: string;
+  versionCode: number;
+  versionName: string;
+  apiVersion: number;
+  systems: number[];
+  permissions: string[];
+  size: number;
+  sha256: string;
+  notes: string[];
+  url: string;
 }
 
-/** 音源包发布记录（SOURCE_UPDATE_DESIGN §五） */
-export interface QtSourceRelease {
-  id?: number;
-  /** 版本号（yyyyMMddNN，后端生成，请求体不送） */
-  sourceVersionCode?: number;
-  /** 版本名（yyyy.MM.dd.N，后端派生） */
-  sourceVersionName?: string;
-  /** 适用平台（1101/1102/1103/1104/1105/1106） */
+export interface QtSourceScope {
   platforms: number[];
-  /** 按平台准入的应用版本号（平台缺省或空数组=不限制） */
-  appVersionCodes?: Record<string, number[]>;
-  hostApiVersion?: number;
-  channel?: string;
-  notes?: string;
-  artifacts?: QtSourceArtifact[];
-  /**
-   * artifacts 提交语义（仅请求体用，响应不回传）：
-   * true = 本次 artifacts 即「当前生效全集」，上一版有、本次未提交的 path 会被删除；
-   * 缺省 / false = 按 path 合并（未提交项继承上一版，即「只发变更文件」的增量语义）。
-   */
-  replaceArtifacts?: boolean;
-  rollbackTo?: number | null;
-  bad?: boolean;
-  published?: boolean;
+  appVersionCodes: Record<string, number[]>;
+  channel: string;
+  notes: string;
+}
+
+export interface QtSourceRelease extends QtSourceScope {
+  id: string;
+  pluginId: string;
+  plugin: QtPluginEntry;
+  sourceVersionCode: number;
+  sourceVersionName: string;
+  rollbackTo?: number;
+  bad: boolean;
+  published: boolean;
   publishedAt?: string;
   createTime?: string;
 }
 
-/** 装机分布统计行（版本×平台×结果聚合） */
 export interface QtSourceStatRow {
+  plugin_id: string;
   source_version_code: number;
   platform: number;
   result: string;
   cnt: number;
 }
 
-/** 音源包管理 API（后台 Admin，需宿主登录态） */
+const releases = '/api/v1/admin/qt/source-releases';
 export const sourceReleaseApi = {
   list: (
     pageNum = 1,
     pageSize = 10,
-    params?: { platform?: number; channel?: string; published?: boolean; full?: number },
+    params?: { platform?: number; channel?: string; pluginId?: string; published?: boolean; full?: number },
   ): Promise<ApiResult<QtPage<QtSourceRelease>>> =>
-    request.get('/api/v1/admin/qt/source-releases', { params: { pageNum, pageSize, ...params } }),
-
-  stats: (): Promise<ApiResult<QtSourceStatRow[]>> =>
-    request.get('/api/v1/admin/qt/source-releases/stats'),
-
-  /** 新建：后端生成版本号并随响应返回（先拿号 → 上传文件 → 回填 artifacts → 发布） */
-  create: (data: QtSourceRelease): Promise<ApiResult<QtSourceRelease>> =>
-    request.post('/api/v1/admin/qt/source-releases', data),
-
-  /**
-   * 编辑：默认 artifacts 按 path 合并，只传变更项，其余自动继承上一版；
-   * 传 replaceArtifacts=true 时以本次 artifacts 为全集（未提交的 path 被删除）。
-   */
-  update: (id: number, data: QtSourceRelease): Promise<ApiResult<void>> =>
-    request.put(`/api/v1/admin/qt/source-releases/${id}`, data),
-
-  publish: (id: number): Promise<ApiResult<void>> =>
-    request.post(`/api/v1/admin/qt/source-releases/${id}/publish`),
-
-  unpublish: (id: number): Promise<ApiResult<void>> =>
-    request.post(`/api/v1/admin/qt/source-releases/${id}/unpublish`),
-
-  markBad: (id: number, rollbackTo?: number): Promise<ApiResult<void>> =>
-    request.post(`/api/v1/admin/qt/source-releases/${id}/bad`, null, { params: { rollbackTo } }),
-
-  remove: (id: number): Promise<ApiResult<void>> =>
-    request.delete(`/api/v1/admin/qt/source-releases/${id}`),
+    request.get(releases, { params: { pageNum, pageSize, ...params } }),
+  catalog: (tag: string): Promise<ApiResult<QtPluginEntry[]>> =>
+    request.get(releases + '/catalog', { params: { tag }, timeout: 20000 }),
+  stats: (): Promise<ApiResult<QtSourceStatRow[]>> => request.get(releases + '/stats'),
+  create: (data: QtSourceScope & { catalogTag: string; pluginId: string; sha256: string }): Promise<ApiResult<QtSourceRelease>> =>
+    request.post(releases, data, { timeout: 40000 }),
+  update: (id: string, data: QtSourceScope): Promise<ApiResult<void>> =>
+    request.put(`${releases}/${id}`, data),
+  publish: (id: string): Promise<ApiResult<void>> => request.post(`${releases}/${id}/publish`),
+  unpublish: (id: string): Promise<ApiResult<void>> => request.post(`${releases}/${id}/unpublish`),
+  markBad: (id: string, rollbackTo?: number): Promise<ApiResult<void>> =>
+    request.post(`${releases}/${id}/bad`, null, { params: { rollbackTo } }),
+  remove: (id: string): Promise<ApiResult<void>> => request.delete(`${releases}/${id}`),
 };
 
 /** GitHub 加速节点管理 API（后台 Admin，需宿主登录态；UPDATE_DESIGN.md §2.2） */

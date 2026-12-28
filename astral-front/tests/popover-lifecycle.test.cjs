@@ -206,27 +206,44 @@ test('the real source release page creates, publishes, edits and withdraws witho
   const { pageLoad, client } = pageLoader();
   const Page = pageLoad('app/dashboard/qt/SourceReleasesTab.tsx').default;
   const requests = [];
+  const plugin = { id: 'quietmusic.wyy', platform: 'wyy', name: '网易云音乐', versionName: '2.0.0', versionCode: 2026122801,
+    permissions: ['network', 'account'], systems: [1101, 1103], sha256: 'a'.repeat(64), notes: ['线路升级'], size: 1024, apiVersion: 2 };
   let release;
   client.default.defaults.adapter = async config => {
     requests.push([config.method, config.url]);
     let data;
     if (config.url.includes('/dict/')) data = [];
     else if (config.url.endsWith('/updates')) data = { records: [], total: 0 };
+    else if (config.url.endsWith('/source-releases/catalog')) {
+      assert.equal(config.params.tag, 'plugins-2026122801');
+      data = [plugin];
+    }
     else if (config.url.endsWith('/source-releases') && config.method === 'get') data = { records: release ? [{ ...release }] : [], total: release ? 1 : 0 };
     else if (config.url.endsWith('/source-releases') && config.method === 'post') {
-      release = { ...JSON.parse(config.data), id: 71, sourceVersionCode: 2026112901, sourceVersionName: '2026.11.29.1', published: false };
+      const draft = JSON.parse(config.data);
+      assert.equal(draft.pluginId, plugin.id);
+      assert.equal(draft.sha256, plugin.sha256);
+      assert.equal(draft.catalogTag, 'plugins-2026122801');
+      assert.deepEqual(draft.platforms, plugin.systems);
+      assert.equal(draft.url, undefined);
+      release = { ...draft, plugin, id: '71', sourceVersionCode: plugin.versionCode, sourceVersionName: plugin.versionName, published: false };
       data = { ...release };
     } else if (config.url.endsWith('/source-releases/71/publish')) {
       release.published = true;
     } else if (config.url.endsWith('/source-releases/71/unpublish')) {
       release.published = false;
     } else if (config.url.endsWith('/source-releases/71') && config.method === 'put') {
-      Object.assign(release, JSON.parse(config.data));
+      const patch = JSON.parse(config.data);
+      assert.deepEqual(Object.keys(patch).sort(), ['appVersionCodes', 'channel', 'notes', 'platforms']);
+      Object.assign(release, patch);
     } else throw new Error(`Unexpected source release request ${config.method} ${config.url}`);
     return { config, status: 200, statusText: 'OK', headers: {}, data: { code: 200, data, msg: 'OK' } };
   };
   await mount(element(Page), async container => {
-    await click(button('新建 release'));
+    await click(button('导入插件'));
+    await React.act(async () => fill(document.querySelector('input[placeholder="plugins-YYYYMMDDNN"]'), 'plugins-2026122801'));
+    await click(button('读取目录'));
+    await click(button('网易云音乐 · 2.0.0'));
     await React.act(async () => fill(document.querySelector('textarea'), '本地回归音源'));
     await click(button('确定'));
     assert.match(container.querySelector('tbody').textContent, /本地回归音源/);
@@ -240,15 +257,16 @@ test('the real source release page creates, publishes, edits and withdraws witho
     await click(button('确定', popup));
     assert.equal(requests.filter(([, url]) => url.endsWith('/publish')).length, 1);
     assert.match(container.querySelector('tbody').textContent, /已发布/);
-    await click(button('编辑'));
-    await React.act(async () => fill(document.querySelector('textarea'), '已编辑的回归音源'));
-    await click(button('确定'));
-    assert.match(container.querySelector('tbody').textContent, /已编辑的回归音源/);
+    assert.equal(button('编辑'), undefined);
     await click(button('撤回'));
     popup = document.querySelector('[data-slot="popover-content"]');
     await click(button('确定', popup));
     assert.equal(requests.filter(([, url]) => url.endsWith('/unpublish')).length, 1);
     assert.match(container.querySelector('tbody').textContent, /未发布/);
+    await click(button('编辑'));
+    await React.act(async () => fill(document.querySelector('textarea'), '已编辑的回归音源'));
+    await click(button('确定'));
+    assert.match(container.querySelector('tbody').textContent, /已编辑的回归音源/);
   });
 });
 

@@ -23,7 +23,7 @@ export const QT_PERMISSIONS = {
   recommendationEdit: 'admin:qt:recommend:edit',
   /** 结果级权限：版本更新 beta 渠道可见资格 */
   updateChannelBeta: 'user:qt:update:channel:beta',
-  /** 结果级权限：音源包 beta 渠道可见资格 */
+  /** 结果级权限：音乐平台插件 beta 渠道可见资格 */
   sourceChannelBeta: 'user:qt:source:channel:beta',
 } as const;
 

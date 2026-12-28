@@ -6,6 +6,19 @@ permissions:
   contents: write
 jobs:
   validate:
+    services:
+      db:
+        image: postgres:17
+        env:
+          POSTGRES_USER: astral_audit
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['127.0.0.1:55432:5432']
+        options: --health-cmd="pg_isready -U astral_audit -d postgres" --health-interval=5s --health-timeout=4s --health-retries=10
+      redis:
+        image: redis:8-alpine
+        ports: ['127.0.0.1:56379:6379']
+        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=4s --health-retries=10
     runs-on: ubuntu-24.04
     timeout-minutes: 48
     env:
@@ -30,8 +43,11 @@ jobs:
           set -o pipefail
           (
             set -e
-            mvn --version
-            mvn -B -ntp -pl astral-plugin -am -Dtest='Qt*,PluginIsolationTest' -Dsurefire.failIfNoSpecifiedTests=false test
+            cd astral-front
+            npm ci --no-audit --no-fund
+            npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/qa-dom" jsdom@31.3.0
+            export FRONT_TEST_JSDOM_PATH="$RUNNER_TEMP/qa-dom/node_modules/jsdom"
+            node --test tests/popover-lifecycle.test.cjs
           ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
       - name: Check 2
         if: ${{ !cancelled() }}
@@ -40,12 +56,25 @@ jobs:
           set -o pipefail
           (
             set -e
-            mvn -B -ntp -pl astral-schema -am install -Dtest='CodeGenMojoTest' -Dsurefire.failIfNoSpecifiedTests=false
-            mkdir -p "$RUNNER_TEMP/plugin-schema"
-            cp astral-plugin/src/main/resources/schema/qt_source_*.json "$RUNNER_TEMP/plugin-schema/"
-            mvn -B -ntp -N com.astral:astral-schema:1.0.0:generate "-DschemaDir=$RUNNER_TEMP/plugin-schema" "-DoutputDir=$RUNNER_TEMP/generated"
-            rg 'pluginId|Size\(max = 80' "$RUNNER_TEMP/generated" || grep -r 'pluginId' "$RUNNER_TEMP/generated"
+            cd astral-front
+            npm run lint
+            npx --no-install tsc --noEmit
+            NEXT_TELEMETRY_DISABLED=1 npm run build
           ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
+      - name: Check 3
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          (
+            set -e
+            mvn -B -ntp -pl astral-server -am '-Dtest=AdminHttpAcceptanceTest,Qt*,PluginIsolationTest' -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=55432 -Daudit.redis.port=56379 test > "$RUNNER_TEMP/acceptance.log" 2>&1 || {
+              grep -E '^\[ERROR\]|Caused by:|AssertionFailedError|Flyway|Exception|FAILURE|QtSource|QtPlugin' "$RUNNER_TEMP/acceptance.log" | grep -viE 'password|credential|secret|key=|cookie|satoken|authorization|bearer|token=|\.local\.' | tail -65
+              exit 1
+            }
+            grep -E 'Tests run:|BUILD SUCCESS|Generated Entity: QtSource' "$RUNNER_TEMP/acceptance.log" | tail -28
+            grep -E 'Tests run: [1-9][0-9]*, Failures: 0, Errors: 0, Skipped: 0, .*AdminHttpAcceptanceTest' "$RUNNER_TEMP/acceptance.log"
+          ) 2>&1 | tee "$RUNNER_TEMP/step-3.log"
       - name: Send validation summary
         if: always()
         shell: bash

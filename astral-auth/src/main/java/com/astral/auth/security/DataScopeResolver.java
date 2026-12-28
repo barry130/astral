@@ -115,7 +115,7 @@ public class DataScopeResolver {
     }
 
     /**
-     * 轻听渠道可见集合（版本更新 / 音源包共用语义）。
+     * 轻听渠道可见集合（版本更新 / 音乐平台插件共用语义）。
      *
      * @param token 会话 token，可为 null
      * @param scope {@link PermissionChecker#QT_UPDATE_CHANNEL_SCOPE} 或

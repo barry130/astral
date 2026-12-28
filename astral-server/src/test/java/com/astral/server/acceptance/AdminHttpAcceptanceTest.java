@@ -245,6 +245,60 @@ class AdminHttpAcceptanceTest {
     }
 
     @Test
+    void musicPluginsDeliverIndependentCatalogsReportAndWithdrawThroughHttp() throws Exception {
+        var admin = administrator();
+        String root = "/api/v1/admin/qt/source-releases";
+        String path = "/api/v1/app/source/plugins?platform=1103&appVersionCode=312&hostApiVersion=2";
+        String key = "quietmusic.wyy";
+        String sql = "INSERT INTO qt_source_release " +
+                "(id,plugin_id,source_version_code,source_version_name,platforms,host_api_version,artifacts,channel) " +
+                "VALUES (?,?,?,?,?,2,?,'stable')";
+        long version = 2026122801L;
+        for (String platform : List.of("wyy", "qq")) {
+            String id = "quietmusic." + platform;
+            var entry = json.createObjectNode();
+            entry.put("id", id);
+            entry.put("platform", platform);
+            entry.put("format", "script");
+            entry.put("name", platform);
+            entry.put("versionCode", version);
+            entry.put("versionName", "2.0");
+            entry.put("apiVersion", 2);
+            entry.put("sha256", "a".repeat(64));
+            entry.put("url", "https://cnb.cool/fixture/" + id + ".qtplugin");
+            entry.put("size", 512);
+            entry.putArray("systems").add(1103);
+            entry.putArray("permissions").add("network");
+            entry.putArray("notes");
+            entry.putArray("revokedVersions");
+            long row = platform.equals("wyy") ? 982011L : 982012L;
+            database.update(sql, row, id, version, "2.0", "1103", entry.toString());
+            assertReply(request("POST", root + "/" + row + "/publish", null, admin.headers(true)), 200, 200);
+        }
+        var response = request("GET", path, null, Map.of());
+        assertReply(response, 200, 200);
+        var catalog = response.body().path("data");
+        assertEquals(4, catalog.path("schema").asInt());
+        assertEquals(2, catalog.path("plugins").size());
+        assertEquals(1, readData(root + "?platform=1103&pluginId=" + key, admin).path("total").asInt());
+        var report = Map.of("pluginId", key, "platform", 1103, "appVersionCode", 312,
+                "sourceVersionCode", version, "result", "success", "detail", "loaded");
+        assertReply(request("POST", "/api/v1/app/source/report", report, Map.of()), 200, 200);
+        assertEquals(key, readData(root + "/stats", admin).get(0).path("plugin_id").asString());
+        assertReply(request("POST", root + "/982011/unpublish", null, admin.headers(true)), 200, 200);
+        var next = request("GET", path, null, Map.of()).body().path("data").path("plugins");
+        assertEquals(1, next.size());
+        assertEquals("quietmusic.qq", next.get(0).path("id").asString());
+        var changes = Map.of("platforms", List.of(1103), "appVersionCodes", Map.of("1103", List.of(313)),
+                "notes", "仅限新版", "channel", "stable");
+        assertReply(request("PUT", root + "/982011", changes, admin.headers(true)), 200, 200);
+        assertReply(request("POST", root + "/982011/publish", null, admin.headers(true)), 200, 200);
+        assertEquals(1, request("GET", path, null, Map.of()).body().path("data").path("plugins").size());
+        assertEquals(2, request("GET", path.replace("312", "313"), null, Map.of())
+                .body().path("data").path("plugins").size());
+    }
+
+    @Test
     void roleWritesRequireCsrfAndPreserveOmittedAndProtectedFields() throws Exception {
         Session admin = administrator();
         String code = "HTTP_PATCH";
