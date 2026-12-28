@@ -45,7 +45,7 @@ jobs:
           from pathlib import Path
           path=Path('astral-server/src/test/java/com/astral/server/acceptance/AdminHttpAcceptanceTest.java')
           path.write_text(path.read_text().rstrip()[:-1]+'''
-    @Test
+              @Test
               void readOnlineAndPublishLocal() throws Exception {
                   String root = "/api/v1/admin/qt/source-releases";
                   var admin = administrator();
@@ -70,7 +70,7 @@ jobs:
                   System.out.println("LIVE protected routes and signed file draft, publish and app delivery verified");
               }
           }
-''')
+          ''')
           PY
           mvn -B -ntp -pl astral-server -am -Dtest=AdminHttpAcceptanceTest#readOnlineAndPublishLocal -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=55432 -Daudit.redis.port=56379 test > "$RUNNER_TEMP/result.log" 2>&1 || (grep -E 'ERROR|Caused by:|FAILURE' "$RUNNER_TEMP/result.log" | cut -c1-230 | tail -26 > "$RUNNER_TEMP/step-1.log"; exit 1)
           grep -E 'Tests run:|BUILD SUCCESS|LIVE ' "$RUNNER_TEMP/result.log" | tail -12 > "$RUNNER_TEMP/step-1.log"
