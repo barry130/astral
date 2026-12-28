@@ -1,1 +1,22 @@
-74b0306b69f549a083ed65fdbe2ec5bb98d26e26 failure 52313032251
+da8dc02b72c0fd9484555f1211447a6cdfd43f04 success 52313426627
+== step-1.log
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.992 s -- in com.astral.common.http.BoundedHttpTransportTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.346 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.485 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.astral.qt.service.CnbCatalogProbeTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+docker.io/library/eclipse-temurin:25-jre-alpine
+DNS cnb.cool answers=1 all-public=true
+DNS asset.cnb.cool answers=1 all-public=true
+CNB normal direct catalog=8 verified=1
+DNS cnb.cool unknown-host
+DNS asset.cnb.cool unknown-host
+CNB baseline-empty error: CNB 发行站域名解析失败或地址不符合网络策略，可改用本地官方插件文件
+DNS cnb.cool answers=1 all-public=false
+DNS asset.cnb.cool answers=1 all-public=false
+CNB baseline-reserved error: CNB 发行站域名解析失败或地址不符合网络策略，可改用本地官方插件文件
+DNS cnb.cool answers=2 all-public=false
+DNS asset.cnb.cool answers=1 all-public=false
+CNB baseline-mixed error: CNB 发行站域名解析失败或地址不符合网络策略，可改用本地官方插件文件
