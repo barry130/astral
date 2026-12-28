@@ -38,8 +38,7 @@ class AiMcpServerServiceHeadersTest {
     @BeforeAll
     static void initTableInfo() {
         TableInfoHelper.initTableInfo(
-                new MapperBuilderAssistant(new MybatisConfiguration(), "ai-mcp-header-test"),
-                AiMcpServerEntity.class);
+                new MapperBuilderAssistant(new MybatisConfiguration(), "ai-mcp-header-test"), AiMcpServerEntity.class);
     }
 
     private static AiProperties properties(String kek) {
