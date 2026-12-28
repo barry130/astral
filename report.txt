@@ -1,120 +1,54 @@
-29a25e1e4202069cdbee7305a1e21927bb95715b failure 52249010361
+30c1c4672d60ad2e71833b95d3c78f3df08077eb failure 52251672443
 == step-1.log
-07:38:05.094 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-15, reason=StreamReadException
-07:38:05.098 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-16, reason=StreamReadException
-07:38:05.102 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-17, reason=StreamReadException
-07:38:05.106 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-18, reason=StreamReadException
-07:38:06.674 [main] WARN com.astral.storage.service.HttpUploadGateway -- 上游 TLS 连接失败: uploadId=upload-1, reason=SSLException
-07:38:06.676 [main] WARN com.astral.storage.service.HttpUploadGateway -- 上游 TLS 连接失败: uploadId=upload-1, reason=IOException
-07:38:20.595 [main] WARN com.astral.ai.tool.declarative.HttpToolExecutor -- [AI] HTTP 工具 bounded_fixture 执行失败: IOException
-07:38:26.228 [main] WARN org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver -- Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [1] in public com.astral.common.result.Result<com.ast
-[ERROR] Tests run: 3, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 0.078 s <<< FAILURE! -- in com.astral.ai.service.AiMcpServerServiceHeadersTest
-[ERROR] com.astral.ai.service.AiMcpServerServiceHeadersTest.updateWithoutHeadersPayloadKeepsStoredRowUntouched -- Time elapsed: 0.071 s <<< ERROR!
-com.baomidou.mybatisplus.core.exceptions.MybatisPlusException: can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
-	at com.baomidou.mybatisplus.core.toolkit.ExceptionUtils.mpe(ExceptionUtils.java:49)
-[ERROR] com.astral.ai.service.AiMcpServerServiceHeadersTest.updatePreservesMaskedSensitiveHeadersAndReEncryptsLegacyPlaintext -- Time elapsed: 0.002 s <<< ERROR!
-com.baomidou.mybatisplus.core.exceptions.MybatisPlusException: can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
-	at com.baomidou.mybatisplus.core.toolkit.ExceptionUtils.mpe(ExceptionUtils.java:49)
-07:38:31.587 [main] WARN com.astral.ai.service.AiChatOrchestrator -- [AI] 工具执行失败 tool=fixture_tool type=IllegalStateException
-07:38:32.104 [main] WARN com.astral.ai.service.AiChatOrchestrator -- [AI] 工具执行失败 tool=fixture_tool type=IllegalStateException
-java.lang.IllegalStateException: response interrupted
-org.mybatis.spring.MyBatisSystemException: 
-### Error querying database.  Cause: java.lang.IllegalStateException: fixture document failure
-### Cause: java.lang.IllegalStateException: fixture document failure
-	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:101)
-Caused by: org.apache.ibatis.exceptions.PersistenceException: 
-### Error querying database.  Cause: java.lang.IllegalStateException: fixture document failure
-### Cause: java.lang.IllegalStateException: fixture document failure
-	at org.apache.ibatis.exceptions.ExceptionFactory.wrapException(ExceptionFactory.java:30)
-Caused by: java.lang.IllegalStateException: fixture document failure
-07:39:55.258 [main] WARN com.astral.checkin.CheckinRetentionParticipant -- Checkin retention deferred ledger=OPERATIONS id=40 cause=UncategorizedSQLException
-[INFO] Running com.astral.qt.config.QtGlobalExceptionHandlerTest
-07:39:55.723 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=COMMON005, msg=权限不足
-07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=AUTH001, msg=用户未登录
-07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=AUTH008, msg=登录尝试次数过多，请60秒后再试
-07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=PLUGIN002, msg=系统内置插件{0}不允许禁用
-07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=null, msg=invalid payload
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
-[INFO] Running com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Running com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Running com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.196 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Running com.astral.qt.service.QtSourceServiceAdmissionTest
-07:40:06.003 [main] WARN com.astral.qt.service.QtSourceService -- 跳过无效的插件投放条件 id=9
-07:40:06.005 [main] WARN com.astral.qt.service.QtSourceService -- 跳过无效的插件投放条件 id=9
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
-[ERROR] Errors: 
-[ERROR]   AiMcpServerServiceHeadersTest.updatePreservesMaskedSensitiveHeadersAndReEncryptsLegacyPlaintext:90 » MybatisPlus can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
-[ERROR]   AiMcpServerServiceHeadersTest.updateWithoutHeadersPayloadKeepsStoredRowUntouched:118 » MybatisPlus can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
-[ERROR] Tests run: 972, Failures: 0, Errors: 2, Skipped: 27
-[ERROR] astral-plugin ...................................... FAILURE [02:27 min]
+08:04:10.368 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:11.452 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:11.480 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:11.535 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:11.689 [virtual-2830] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:13.495 [virtual-2831] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:13.536 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:13.565 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:13.616 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:13.766 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
+08:04:14.827 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
+08:04:14.855 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
+08:04:14.907 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
+08:04:15.071 [pool-3-thread-2] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.191 [pool-3-thread-1] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.237 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.266 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.316 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.461 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.785 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:16.911 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:17.688 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:17.715 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:17.767 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:18.002 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:19.058 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:19.087 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:19.136 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:19.280 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:19.605 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:19.652 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:20.526 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:20.559 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:20.604 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
+08:04:21.354 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
+08:04:27.319 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
+08:04:27.558 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
+08:04:27.700 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
+08:04:32.329 [main] ERROR com.astral.server.interceptor.AuthInterceptor -- 账号状态校验不可用，拒绝本次请求（503，不踢会话）: userId=1001, err=IllegalStateException
+08:04:32.355 [main] ERROR com.astral.server.interceptor.AuthInterceptor -- 账号状态校验不可用，拒绝本次请求（503，不踢会话）: userId=1001, err=IllegalStateException
+[ERROR] Failures: 
+[ERROR]   JobCapacityAcceptanceTest.twoNodesWithDistinctPidsExecuteBothKinds:177 both HTTP and browser executions must finish inside the bootstrap window ==> expected: <true> but was: <false>
+[ERROR] Tests run: 87, Failures: 1, Errors: 0, Skipped: 0
+[ERROR] astral-server ...................................... FAILURE [04:53 min]
 [ERROR] BUILD FAILURE
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project astral-plugin: 
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project astral-server: There are test failures.
 [ERROR] 
-[ERROR] See /home/runner/work/astral/astral/astral-plugin/target/surefire-reports for the individual test results.
+[ERROR] See /home/runner/work/astral/astral/astral-server/target/surefire-reports for the individual test results.
 [ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
-[ERROR] -> [Help 1]
-[ERROR] 
-[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
-[ERROR] Re-run Maven using the -X switch to enable full debug logging.
-[ERROR] 
-[ERROR] For more information about the errors and possible solutions, please read the following articles:
-[ERROR] 
-[ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -rf :astral-plugin
-== step-2.log
-WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
-WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
-WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
-WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
-[INFO] 
-[INFO] astral ............................................. SUCCESS [  1.698 s]
-[INFO] astral-common ...................................... SUCCESS [  0.993 s]
-[INFO] astral-schema ...................................... SUCCESS [  0.490 s]
-[INFO] astral-dao ......................................... SUCCESS [  0.570 s]
-[INFO] astral-log ......................................... SUCCESS [  0.107 s]
-[INFO] astral-plugin-api .................................. SUCCESS [  0.039 s]
-[INFO] astral-auth ........................................ SUCCESS [  0.435 s]
-[INFO] astral-job ......................................... SUCCESS [  1.924 s]
-[INFO] astral-system ...................................... SUCCESS [  1.074 s]
-[INFO] astral-monitor ..................................... SUCCESS [  0.337 s]
-[INFO] astral-sequence .................................... SUCCESS [  0.238 s]
-[INFO] astral-plugin ...................................... SUCCESS [  4.739 s]
-[INFO] astral-server ...................................... SUCCESS [  0.281 s]
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  14.140 s
-[INFO] Finished at: 2026-12-28T07:40:21Z
-[INFO] ------------------------------------------------------------------------
-[INFO] astral-log ......................................... SKIPPED
-[INFO] astral-plugin-api .................................. SKIPPED
-[INFO] astral-auth ........................................ SKIPPED
-[INFO] astral-job ......................................... SKIPPED
-[INFO] astral-system ...................................... SKIPPED
-[INFO] astral-monitor ..................................... SKIPPED
-[INFO] astral-sequence .................................... SKIPPED
-[INFO] astral-plugin ...................................... SKIPPED
-[INFO] astral-server ...................................... SKIPPED
-[INFO] astral ............................................. SUCCESS [ 19.481 s]
-[INFO] ------------------------------------------------------------------------
-[INFO] BUILD SUCCESS
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  20.605 s
-[INFO] Finished at: 2026-12-28T07:40:43Z
-[INFO] ------------------------------------------------------------------------
-./target/checkstyle-result.xml
-806
-[ERROR] BUILD FAILURE
-[INFO] ------------------------------------------------------------------------
-[INFO] Total time:  01:42 min
-[INFO] Finished at: 2026-12-28T07:42:27Z
-[INFO] ------------------------------------------------------------------------
-[ERROR] Failed to execute goal on project astral-server: Could not resolve dependencies for project com.astral:astral-server:jar:1.0.0
-[ERROR] dependency: com.astral:astral-plugin:jar:1.0.0 (compile)
-[ERROR] 	prefixes: Path com/astral/astral-plugin/1.0.0/astral-plugin-1.0.0.jar NOT allowed from central
 [ERROR] -> [Help 1]
 [ERROR] 
 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
@@ -126,13 +60,13 @@ WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
 [ERROR]   mvn <args> -rf :astral-server
 == step-3.log
 
-added 342 packages in 12s
+added 342 packages in 15s
 
-added 29 packages in 1s
-✔ unavailable storage still follows the system until a user makes an explicit choice (11.550843ms)
-✔ preferences synchronize across tabs and removing them restores system following (8.553841ms)
-✔ the last unsubscribe removes shared native media and storage listeners (7.637121ms)
-✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (177.049562ms)
+added 29 packages in 2s
+✔ unavailable storage still follows the system until a user makes an explicit choice (14.464093ms)
+✔ preferences synchronize across tabs and removing them restores system following (9.937724ms)
+✔ the last unsubscribe removes shared native media and storage listeners (9.014374ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (199.194524ms)
 ℹ tests 282
 ℹ suites 0
 ℹ pass 282
@@ -140,7 +74,7 @@ added 29 packages in 1s
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 85354.084087
+ℹ duration_ms 95845.165477
 == step-4.log
 
 > astral-front@1.0.0 lint
@@ -157,22 +91,22 @@ All matched files use Prettier code style!
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.js took 15ms
+✓ Running next.config.js took 18ms
 Warning: Custom Cache-Control headers detected for the following routes:
   - /_next/static/:path*
 
 Setting a custom Cache-Control header can break Next.js development behavior.
 
   Creating an optimized production build ...
-✓ Compiled successfully in 8.1s
+✓ Compiled successfully in 8.5s
   Running TypeScript ...
-  Finished TypeScript in 11.3s ...
+  Finished TypeScript in 11.7s ...
   Collecting page data using 3 workers ...
   Generating static pages using 3 workers (0/50) ...
   Generating static pages using 3 workers (12/50) 
   Generating static pages using 3 workers (24/50) 
   Generating static pages using 3 workers (37/50) 
-✓ Generating static pages using 3 workers (50/50) in 797ms
+✓ Generating static pages using 3 workers (50/50) in 814ms
   Finalizing page optimization ...
 
 Route (app)
