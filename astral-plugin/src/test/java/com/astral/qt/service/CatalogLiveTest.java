@@ -13,11 +13,13 @@ class CatalogLiveTest {
         var tag = "plugins-2026122801";
         var bytes = QtPluginCatalog.fetch(URI.create(QtPluginCatalog.BASE + tag + "/plugins.json"), Duration.ofSeconds(15), QtPluginCatalog::approve);
         System.out.println("LIVE catalog length " + bytes.length);
-        var rows = catalog.parse(mapper.readTree(bytes), tag);
+        var rows = catalog.list(tag);
         assertEquals(8, rows.size());
         for (var row : rows) {
             assertEquals(row, catalog.verified(tag, row.id(), row.sha256()));
-            System.out.println("LIVE verified " + row.id());
+            var file = QtPluginCatalog.fetch(URI.create(row.url()), Duration.ofSeconds(15), QtPluginCatalog::approve);
+            assertEquals(row, catalog.local(java.util.Base64.getEncoder().encodeToString(file)));
+            System.out.println("LIVE verified local and online " + row.id());
         }
     }
 }

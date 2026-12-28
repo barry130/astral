@@ -86,31 +86,65 @@ public class QtPluginCatalog {
         for (int hop = 0; hop <= 5; hop++) {
             long remaining = deadline - System.nanoTime();
             if (remaining <= 0) throw new IOException("插件下载超时");
-            var response = BoundedHttpTransport.send(
-                    target,
-                    "GET",
-                    Map.of("User-Agent", "Astral-PluginCatalog/2"),
-                    null,
-                    Duration.ofNanos(remaining),
-                    LIMIT,
-                    policy);
-            System.out.println("LIVE host=" + target.getHost() + " status=" + response.status() + " size=" + response.body().length);
-            if (response.status() == 200) return response.body();
+            BoundedHttpTransport.Response response;
+            try {
+                response = BoundedHttpTransport.send(
+                        target,
+                        "GET",
+                        Map.of("User-Agent", "Astral-PluginCatalog/2", "Accept-Encoding", "identity"),
+                        null,
+                        Duration.ofNanos(remaining),
+                        LIMIT,
+                        policy);
+            } catch (IOException failure) {
+                String reason = switch (String.valueOf(failure.getMessage())) {
+                    case "HTTP 请求超时" -> "请求超时";
+                    case "HTTP 地址解析繁忙", "HTTP 目标没有获准的地址", "HTTP 目标地址未获批准或无法解析" -> "域名解析失败或地址不符合网络策略";
+                    case "HTTP 响应超过体积上限" -> "响应超过 4 MiB";
+                    default -> "连接或读取失败";
+                };
+                throw new DownloadError(hop, reason);
+            }
+            int status = response.status();
+            if (status == 200) return response.body();
             String location = response.header("location");
-            if (!Set.of(301, 302, 303, 307, 308).contains(response.status()) || location.isBlank()) break;
-            target = target.resolve(location);
+            if (!Set.of(301, 302, 303, 307, 308).contains(status) || location.isBlank()) {
+                throw new DownloadError(hop, status == 404 ? "文件不存在（HTTP 404）" : "返回 HTTP " + status);
+            }
+            try {
+                target = target.resolve(location);
+            } catch (IllegalArgumentException invalid) {
+                throw new DownloadError(hop, "重定向地址无效");
+            }
         }
-        throw new IOException("无法读取插件发行文件");
+        throw new DownloadError(5, "重定向次数过多");
+    }
+
+    private static final class DownloadError extends IOException {
+        DownloadError(int hop, String reason) {
+            super((hop == 0 ? "CNB 发行站" : "CNB 附件站") + reason);
+        }
+    }
+
+    private byte[] readOfficial(String path) {
+        try {
+            return download.read(URI.create(path));
+        } catch (DownloadError error) {
+            throw new QtException(error.getMessage() + "，可改用本地官方插件文件");
+        } catch (IOException | IllegalArgumentException error) {
+            throw new QtException("服务器无法连接 CNB，可改用本地官方插件文件");
+        }
     }
 
     public List<QtPluginEntry> list(String tag) {
         require(tag != null && tag.matches("plugins-[0-9]{10,12}"), "请填写完整的插件发行标签");
+        byte[] bytes = readOfficial(BASE + tag + "/plugins.json");
         try {
-            return parse(mapper.readTree(download.read(URI.create(BASE + tag + "/plugins.json"))), tag);
+            return parse(mapper.readTree(bytes), tag);
         } catch (QtException e) {
             throw e;
-        } catch (IOException | RuntimeException e) {
-            throw new QtException("无法读取官方插件目录，请检查发行标签和网络");
+        } catch (RuntimeException e) {
+            throw new QtException("CNB 返回的目录不是有效的插件 JSON 文件");
         }
     }
 
@@ -193,12 +227,28 @@ public class QtPluginCatalog {
                 .filter(entry -> entry.id().equals(id) && entry.sha256().equals(hash))
                 .findFirst()
                 .orElseThrow(() -> new QtException("插件已变化，请重新预览目录"));
+        QtPluginEntry signed = verifyFile(readOfficial(row.url()));
+        require(signed.equals(row), "目录与签名清单不符");
+        return signed;
+    }
+
+    public QtPluginEntry local(String content) {
+        require(content != null && !content.isBlank() && content.length() <= 5592408, "请选择不超过 4 MiB 的官方插件");
         try {
-            byte[] bytes = download.read(URI.create(row.url()));
+            return verifyFile(Base64.getDecoder().decode(content));
+        } catch (IllegalArgumentException invalid) {
+            throw new QtException("插件文件编码无效");
+        }
+    }
+
+    private QtPluginEntry verifyFile(byte[] bytes) {
+        require(bytes.length > 0 && bytes.length <= LIMIT, "插件大小无效");
+        try {
             String digest = HexFormat.of()
                     .formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
-            require(bytes.length == row.size() && digest.equals(row.sha256()), "插件大小或摘要不一致");
-            String text = new String(bytes, StandardCharsets.UTF_8);
+            String text = StandardCharsets.UTF_8.newDecoder()
+                    .decode(java.nio.ByteBuffer.wrap(bytes))
+                    .toString();
             int line = text.indexOf('\n');
             int pos = text.lastIndexOf(SIGN);
             require(
@@ -219,15 +269,15 @@ public class QtPluginCatalog {
             var header = mapper.readTree(text.substring(HEADER.length(), line - 2));
             require(header.isObject() && !header.has("url") && !header.has("size") && !header.has("sha256"), "插件头不合法");
             var manifest = (tools.jackson.databind.node.ObjectNode) header;
-            manifest.put("url", row.url());
-            manifest.put("size", row.size());
-            manifest.put("sha256", row.sha256());
-            require(entry(manifest).equals(row), "目录与签名清单不符");
-            return row;
+            String file = string(header, "id", 80) + ".qtplugin";
+            manifest.put("url", BASE + "plugins-" + number(header, "versionCode") + "/" + file);
+            manifest.put("size", bytes.length);
+            manifest.put("sha256", digest);
+            return entry(manifest);
         } catch (QtException e) {
             throw e;
         } catch (IOException | GeneralSecurityException | RuntimeException e) {
-            throw new QtException("无法读取或验证官方插件");
+            throw new QtException("无法验证官方插件，请检查文件格式和签名");
         }
     }
 

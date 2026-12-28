@@ -250,6 +250,7 @@ class AdminHttpAcceptanceTest {
         String root = "/api/v1/admin/qt/source-releases";
         String path = "/api/v1/app/source/plugins?platform=1103&appVersionCode=312&hostApiVersion=2";
         String key = "quietmusic.wyy";
+        assertReply(request("POST", root + "/catalog/local", Map.of("localFile", "ZmFrZQ=="), admin.headers(true)), 200, 300);
         String sql = "INSERT INTO qt_source_release "
                 + "(id,plugin_id,source_version_code,source_version_name,platforms,host_api_version,artifacts,channel) "
                 + "VALUES (?,?,?,?,?,2,?,'stable')";

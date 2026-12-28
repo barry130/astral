@@ -416,6 +416,12 @@ public class QtAdminController {
         return Result.success(sourceService.preview(tag));
     }
 
+    @Operation(summary = "验签并预览本地官方插件")
+    @PostMapping("/source-releases/catalog/local")
+    public Result<QtPluginEntry> localPlugin(@RequestBody Map<String, String> data) {
+        return Result.success(sourceService.previewLocal(data.get("localFile")));
+    }
+
     @Operation(summary = "音乐平台插件发布列表")
     @GetMapping("/source-releases")
     public Result<Page<QtSourceReleaseVo>> sourceReleases(

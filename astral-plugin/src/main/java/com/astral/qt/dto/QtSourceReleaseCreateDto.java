@@ -20,6 +20,10 @@ public class QtSourceReleaseCreateDto {
     @Pattern(regexp = "[a-f0-9]{64}")
     private String sha256;
 
+    @lombok.ToString.Exclude
+    @Size(max = 5592408)
+    private String localFile;
+
     @NotEmpty
     @Size(max = 6)
     private List<Long> platforms;
