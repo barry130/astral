@@ -1,55 +1,64 @@
 package com.astral.qt.service;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.astral.qt.common.QtException;
 import com.astral.qt.dto.QtSourceReportDto;
 import com.astral.qt.entity.QtSourceReport;
+import com.astral.qt.mapper.QtSourceReleaseMapper;
 import com.astral.qt.mapper.QtSourceReportMapper;
-import org.junit.jupiter.api.BeforeEach;
+import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import tools.jackson.databind.ObjectMapper;
 
-/**
- * 覆盖匿名上报接口的入参约束（D-QT-06）：detail 截断上限、非法 platform 拒绝。
- */
 class QtSourceServiceReportTest {
+    private final QtSourceReportMapper reports = mock(QtSourceReportMapper.class);
+    private final QtSourceReleaseMapper releases = mock(QtSourceReleaseMapper.class);
+    private final QtSourceService service = new QtSourceService(releases, reports, new ObjectMapper(), null,
+            Validation.buildDefaultValidatorFactory().getValidator(), null);
 
-    private QtSourceReportMapper reportMapper;
-    private QtSourceService service;
-
-    @BeforeEach
-    void setUp() {
-        reportMapper = mock(QtSourceReportMapper.class);
-        // 仅 recordReport 用到 reportMapper；其余协作者在该路径不被触及，传 null 避免不必要的 mock。
-        service = new QtSourceService(null, reportMapper, null, null, null);
+    private QtSourceReportDto request() {
+        var request = new QtSourceReportDto();
+        request.setPlatform(1106L);
+        request.setPluginId("quietmusic.wyy");
+        request.setSourceVersionCode(2026122801L);
+        request.setAppVersionCode(0L);
+        request.setResult("success");
+        request.setDetail("loaded");
+        return request;
     }
 
     @Test
-    void recordReportTruncatesOverlongDetail() {
-        QtSourceReportDto dto = new QtSourceReportDto();
-        dto.setPlatform(1101L);
-        dto.setSourceVersionCode(5L);
-        dto.setResult("smoke_failed");
-        dto.setDetail("x".repeat(5000));
-
-        service.recordReport(dto);
-
-        ArgumentCaptor<QtSourceReport> captor = ArgumentCaptor.forClass(QtSourceReport.class);
-        verify(reportMapper).insert(captor.capture());
-        assertEquals(500, captor.getValue().getDetail().length());
+    void countsOnlyKnownReleasesWithMatchingResultAndStage() {
+        var req = request();
+        assertThrows(QtException.class, () -> service.recordReport(req));
+        when(releases.exists(any())).thenReturn(true);
+        service.recordReport(req);
+        var capture = ArgumentCaptor.forClass(QtSourceReport.class);
+        verify(reports).insert(capture.capture());
+        assertEquals(req.getPluginId(), capture.getValue().getPluginId());
+        assertEquals("success", capture.getValue().getResult());
+        req.setResult("failed");
+        assertThrows(QtException.class, () -> service.recordReport(req));
+        req.setDetail("load_error");
+        service.recordReport(req);
+        verify(reports, times(2)).insert(any(QtSourceReport.class));
     }
 
     @Test
-    void recordReportRejectsUnknownPlatform() {
-        QtSourceReportDto dto = new QtSourceReportDto();
-        dto.setPlatform(9999L);
-        dto.setSourceVersionCode(5L);
-        dto.setResult("ok");
-
-        assertThrows(QtException.class, () -> service.recordReport(dto));
-        verify(reportMapper, never()).insert(any(QtSourceReport.class));
+    void rejectsArbitraryDetailsOldPackBodiesAndUnknownSystemsBeforeWriting() {
+        var req = request();
+        req.setDetail("x".repeat(1200));
+        assertThrows(QtException.class, () -> service.recordReport(req));
+        req.setDetail("loaded");
+        req.setPlatform(9999L);
+        assertThrows(QtException.class, () -> service.recordReport(req));
+        req.setPlatform(1103L);
+        req.setPluginId(null);
+        assertThrows(QtException.class, () -> service.recordReport(req));
+        verifyNoInteractions(reports);
     }
 }

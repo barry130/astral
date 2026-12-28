@@ -1,123 +1,122 @@
 package com.astral.qt.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
+import com.astral.qt.common.QtException;
+import com.astral.qt.dto.QtSourceReleaseCreateDto;
+import com.astral.qt.dto.vo.QtPluginEntry;
 import com.astral.qt.entity.QtSourceRelease;
 import com.astral.qt.mapper.QtSourceReleaseMapper;
 import com.astral.qt.mapper.QtSourceReportMapper;
-import com.astral.system.service.DictDataService;
-import java.time.LocalDateTime;
+import jakarta.validation.Validation;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.SimpleTransactionStatus;
 import tools.jackson.databind.ObjectMapper;
 
-/**
- * 应用版本准入（{@link QtSourceService#admissionOk}）的行为契约：
- * <ul>
- *   <li>平台缺省/空数组 = 不限制；</li>
- *   <li>配置了白名单时，命中的 appVersionCode 通过；</li>
- *   <li><b>appVersionCode 未上报（null）也放行</b>——客户端契约是「版本号取不到时宁多给包，
- *       也不能谁都拿不到」，且鸿蒙端 {@code getAppBaseInfo().appVersionCode} 官方不支持，
- *       缺参数是合法形态，绝不能把整张 manifest 挡成空。</li>
- * </ul>
- */
-@ExtendWith(MockitoExtension.class)
 class QtSourceServiceAdmissionTest {
+    private final QtSourceReleaseMapper mapper = mock(QtSourceReleaseMapper.class);
+    private final ObjectMapper json = new ObjectMapper();
+    private final QtPluginCatalog catalog = mock(QtPluginCatalog.class);
+    private final PlatformTransactionManager tx = mock(PlatformTransactionManager.class);
+    private final QtSourceService service = new QtSourceService(mapper, mock(QtSourceReportMapper.class), json, catalog,
+            Validation.buildDefaultValidatorFactory().getValidator(), tx);
 
-    @Mock
-    private QtSourceReleaseMapper releaseMapper;
-
-    @Mock
-    private QtSourceReportMapper reportMapper;
-
-    @Mock
-    private DictDataService dictDataService;
-
-    @Mock
-    private QtPackHeaderProbe packHeaderProbe;
-
-    private QtSourceService service;
-
-    @BeforeEach
-    void setUp() {
-        service =
-                new QtSourceService(releaseMapper, reportMapper, dictDataService, new ObjectMapper(), packHeaderProbe);
-    }
-
-    private QtSourceRelease release(String appVersionCodes) {
-        QtSourceRelease r = new QtSourceRelease();
-        r.setId(1L);
-        r.setSourceVersionCode(2026102601L);
-        r.setSourceVersionName("2026.10.26.1");
-        r.setPlatforms(QtSourceRelease.PLATFORM_ANDROID + "," + QtSourceRelease.PLATFORM_HARMONY);
-        r.setHostApiVersion(1000L);
-        r.setChannel(QtSourceRelease.CHANNEL_STABLE);
-        r.setNotes("admission 测试");
-        r.setAppVersionCodes(appVersionCodes);
-        r.setArtifacts("[]");
-        r.setIsBad(0);
-        r.setIsPublished(1);
-        r.setPublishedAt(LocalDateTime.now());
-        return r;
+    private QtSourceRelease row(String platform, long version, String channel) {
+        var entry = new QtPluginEntry("quietmusic." + platform, platform, platform, "script", 2, version, "2",
+                List.of(1101L, 1106L), List.of("network"), "https://cnb.cool/plugin", "a".repeat(64), 500, List.of(), List.of());
+        QtSourceRelease row = new QtSourceRelease();
+        row.setId(version);
+        row.setPluginId(entry.id());
+        row.setSourceVersionCode(version);
+        row.setSourceVersionName("2");
+        row.setPlatforms("1101,1106");
+        row.setHostApiVersion(2L);
+        row.setChannel(channel);
+        row.setAppVersionCodes("{\"1101\":[312]}");
+        row.setArtifacts(json.writeValueAsString(entry));
+        row.setIsBad(0);
+        row.setIsPublished(1);
+        return row;
     }
 
     @Test
-    @DisplayName("appVersionCode 未上报（null）时仍放行——鸿蒙读不到版本号是合法形态")
-    void admissionAllowsWhenAppVersionCodeOmitted() {
-        when(releaseMapper.selectList(any())).thenReturn(List.of(release("{\"1106\":[308]}")));
-
-        // 鸿蒙端读不到 appVersionCode：请求不带该参数
-        assertNotNull(service.buildManifest(
-                        QtSourceRelease.PLATFORM_HARMONY, null, 1000L, Set.of(QtSourceRelease.CHANNEL_STABLE))
-                .getRelease());
-        assertEquals(
-                2026102601L,
-                service.buildManifest(
-                                QtSourceRelease.PLATFORM_HARMONY, null, 1000L, Set.of(QtSourceRelease.CHANNEL_STABLE))
-                        .getRelease()
-                        .getSourceVersionCode());
+    void versionGateSupportsMissingVersionAndUnconfiguredDevices() {
+        when(mapper.selectList(any())).thenReturn(List.of(row("qq", 5, "stable")));
+        for (Long version : new Long[]{null, 312L}) {
+            assertEquals(1, service.buildManifest(1101L, version, 2L, Set.of("stable")).plugins().size());
+        }
+        assertTrue(service.buildManifest(1101L, 999L, 2L, Set.of("stable")).plugins().isEmpty());
+        assertEquals(1, service.buildManifest(1106L, 999L, 2L, Set.of("stable")).plugins().size());
+        assertTrue(service.buildManifest(1104L, 312L, 2L, Set.of("stable")).plugins().isEmpty());
+        assertTrue(service.buildManifest(1101L, 312L, 1L, Set.of("stable")).plugins().isEmpty());
+        assertTrue(service.buildManifest(1101L, 312L, 2L, Set.of()).plugins().isEmpty());
     }
 
     @Test
-    @DisplayName("配置了白名单时，命中的 appVersionCode 通过")
-    void admissionAllowsWhenVersionInWhitelist() {
-        when(releaseMapper.selectList(any())).thenReturn(List.of(release("{\"1106\":[308]}")));
-
-        assertNotNull(service.buildManifest(
-                        QtSourceRelease.PLATFORM_HARMONY, 308L, 1000L, Set.of(QtSourceRelease.CHANNEL_STABLE))
-                .getRelease());
+    void channelsRevocationsAndRollbackAreScopedPerPlugin() {
+        var bad = row("wyy", 7, "stable");
+        bad.setIsBad(1);
+        bad.setRollbackTo(4L);
+        var corrupt = row("qq", 9, "stable");
+        corrupt.setAppVersionCodes("invalid");
+        var legacy = row("old", 8, "stable");
+        legacy.setHostApiVersion(1L);
+        when(mapper.selectList(any())).thenReturn(List.of(corrupt, legacy, row("qq", 8, "beta"), bad,
+                row("qq", 7, "stable"), row("wyy", 6, "stable"), row("wyy", 4, "stable")));
+        var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"));
+        assertEquals(4, result.schema());
+        assertEquals(2, result.hostApiVersion());
+        assertEquals(List.of(7L, 4L), result.plugins().stream().map(QtPluginEntry::versionCode).toList());
+        assertEquals(List.of(7L), result.plugins().getLast().revokedVersions());
+        assertTrue(result.plugins().getFirst().revokedVersions().isEmpty());
+        var tester = service.buildManifest(1101L, 312L, 2L, Set.of("beta", "stable"));
+        assertEquals(8L, tester.plugins().getFirst().versionCode());
+        assertFalse(json.writeValueAsString(tester).contains("appVersionCodes"));
     }
 
     @Test
-    @DisplayName("配置了白名单时，未命中的 appVersionCode 仍被拒（白名单本身不回归）")
-    void admissionRejectsWhenVersionNotInWhitelist() {
-        when(releaseMapper.selectList(any())).thenReturn(List.of(release("{\"1106\":[308]}")));
-
-        assertNull(service.buildManifest(
-                        QtSourceRelease.PLATFORM_HARMONY, 200L, 1000L, Set.of(QtSourceRelease.CHANNEL_STABLE))
-                .getRelease());
+    void draftsRejectStaleScopeAndDuplicateVersionUnderTheCatalogLock() {
+        when(tx.getTransaction(any())).thenAnswer(inv -> new SimpleTransactionStatus());
+        var row = row("qq", 2026122801L, "stable");
+        var entry = json.readValue(row.getArtifacts(), QtPluginEntry.class);
+        when(catalog.verified(any(), any(), any())).thenReturn(entry);
+        var draft = new QtSourceReleaseCreateDto();
+        draft.setCatalogTag("plugins-2026122801");
+        draft.setSha256(entry.sha256());
+        draft.setPluginId(entry.id());
+        draft.setChannel("stable");
+        draft.setPlatforms(List.of(1101L));
+        draft.setAppVersionCodes(Map.of("1102", List.of(1L)));
+        assertThrows(QtException.class, () -> service.createRelease(draft));
+        draft.setAppVersionCodes(Map.of("1101", List.of(312L)));
+        when(mapper.selectList(any())).thenReturn(List.of(row));
+        assertThrows(QtException.class, () -> service.createRelease(draft));
+        verify(mapper, times(2)).lockCatalog();
+        verify(mapper, never()).insert(any(QtSourceRelease.class));
+        verify(tx, times(2)).rollback(any());
+        draft.setChannel("test");
+        assertThrows(QtException.class, () -> service.createRelease(draft));
+        verify(mapper, times(2)).lockCatalog();
     }
 
     @Test
-    @DisplayName("平台未配置白名单 = 不限制，任意版本号（含 null）都通过")
-    void admissionAllowsWhenPlatformUnconfigured() {
-        when(releaseMapper.selectList(any())).thenReturn(List.of(release("{}")));
-
-        assertNotNull(service.buildManifest(
-                        QtSourceRelease.PLATFORM_ANDROID, 999L, 1000L, Set.of(QtSourceRelease.CHANNEL_STABLE))
-                .getRelease());
-        assertNotNull(service.buildManifest(
-                        QtSourceRelease.PLATFORM_ANDROID, null, 1000L, Set.of(QtSourceRelease.CHANNEL_STABLE))
-                .getRelease());
+    void publishedScopeCannotChangeAndRollbackRequiresAnOlderCoveredRelease() {
+        when(tx.getTransaction(any())).thenAnswer(inv -> new SimpleTransactionStatus());
+        var current = row("qq", 8, "stable");
+        var other = row("qq", 7, "stable");
+        other.setPlatforms("1101");
+        when(mapper.selectOne(any())).thenReturn(current, other, current);
+        assertThrows(QtException.class, () -> service.markBad(8L, 7L));
+        var draft = new QtSourceReleaseCreateDto();
+        draft.setPlatforms(List.of(1101L));
+        draft.setChannel("beta");
+        assertThrows(QtException.class, () -> service.updateRelease(8L, draft));
+        verify(mapper, never()).update(isNull(), any());
     }
 }

@@ -226,19 +226,18 @@ COMMENT ON COLUMN qt_github_accel.create_time IS '创建时间';
 COMMENT ON COLUMN qt_github_accel.update_time IS '更新时间';
 
 -- ============================================================================
--- 音源包（source bundle）热更新 —— 2026-09-18
--- 一个音源包同时服务多个平台（platforms）；版本号/版本名由后端按规则生成，
--- 客户端与发布脚本一律不上送（见 QtSourceService#nextVersionCode）。
+-- 每个平台插件独立发布。历史记录的 plugin_id 保持为空，不再参与目录投递。
 -- app_version_codes / artifacts 用 TEXT 存 JSON 而不是 jsonb：两列都不参与 SQL 过滤，
 -- 用 TEXT 可避开 PG jsonb 与 JDBC/MyBatis 的类型处理坑，序列化统一在服务层用 Jackson 做。
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS qt_source_release (
     id                  BIGINT PRIMARY KEY,
+    plugin_id           VARCHAR(80),
     source_version_code BIGINT NOT NULL,
     source_version_name VARCHAR(64),
     platforms           VARCHAR(64) NOT NULL,
-    host_api_version    BIGINT NOT NULL DEFAULT 1,
+    host_api_version    BIGINT NOT NULL DEFAULT 2,
     app_version_codes   TEXT NOT NULL DEFAULT '',
     channel             VARCHAR(16) NOT NULL DEFAULT 'stable',
     notes               VARCHAR(1024),
@@ -254,15 +253,18 @@ CREATE TABLE IF NOT EXISTS qt_source_release (
 -- 已建库的幂等补列（新建表时上面已含该列）
 ALTER TABLE qt_source_release ADD COLUMN IF NOT EXISTS published_at TIMESTAMP;
 
--- 唯一键用 (版本号, 渠道)：一个包覆盖多平台，platform 不能再参与唯一性
-CREATE UNIQUE INDEX IF NOT EXISTS uk_qt_source_release_code
-    ON qt_source_release (source_version_code, channel);
+ALTER TABLE qt_source_release ADD COLUMN IF NOT EXISTS plugin_id VARCHAR(80);
+ALTER TABLE qt_source_release ALTER COLUMN host_api_version SET DEFAULT 2;
+CREATE UNIQUE INDEX IF NOT EXISTS uk_qt_plugin_release_code
+    ON qt_source_release (plugin_id, source_version_code, channel);
+DROP INDEX IF EXISTS uk_qt_source_release_code;
 
 CREATE INDEX IF NOT EXISTS idx_qt_source_release_lookup
     ON qt_source_release (channel, is_published, source_version_code DESC);
 
 CREATE TABLE IF NOT EXISTS qt_source_report (
     id                  BIGINT PRIMARY KEY,
+    plugin_id           VARCHAR(80),
     platform            BIGINT NOT NULL DEFAULT 0,
     app_version_code    BIGINT NOT NULL DEFAULT 0,
     source_version_code BIGINT NOT NULL DEFAULT 0,
@@ -272,31 +274,35 @@ CREATE TABLE IF NOT EXISTS qt_source_report (
     update_time         TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX IF NOT EXISTS idx_qt_source_report_lookup
-    ON qt_source_report (source_version_code, result);
+ALTER TABLE qt_source_report ADD COLUMN IF NOT EXISTS plugin_id VARCHAR(80);
+CREATE INDEX IF NOT EXISTS idx_qt_plugin_report_lookup
+    ON qt_source_report (plugin_id, source_version_code, result);
+DROP INDEX IF EXISTS idx_qt_source_report_lookup;
 
-COMMENT ON TABLE qt_source_release IS '音源包发布记录(一个包可服务多个平台,版本号由后端生成)';
+COMMENT ON TABLE qt_source_release IS '音乐平台插件发布记录';
+COMMENT ON COLUMN qt_source_release.plugin_id IS '官方插件标识（历史记录为空）';
 COMMENT ON COLUMN qt_source_release.id IS '主键ID';
-COMMENT ON COLUMN qt_source_release.source_version_code IS '音源包版本号(yyyyMMddNN,后端生成,更新判定的唯一依据)';
-COMMENT ON COLUMN qt_source_release.source_version_name IS '音源包版本名(yyyy.MM.dd.N,后端由版本号派生,仅展示)';
-COMMENT ON COLUMN qt_source_release.platforms IS '适用平台(逗号分隔,1101安卓/1102iOS/1103Windows)';
-COMMENT ON COLUMN qt_source_release.host_api_version IS '需要的宿主契约版本(高于客户端支持上限则不加载)';
+COMMENT ON COLUMN qt_source_release.source_version_code IS '独立插件版本号（与签名文件一致）';
+COMMENT ON COLUMN qt_source_release.source_version_name IS '插件展示版本';
+COMMENT ON COLUMN qt_source_release.platforms IS '适用系统编号（1101 至 1106，逗号分隔）';
+COMMENT ON COLUMN qt_source_release.host_api_version IS '宿主协议版本';
 COMMENT ON COLUMN qt_source_release.app_version_codes IS '按平台准入的应用版本号(JSON,如{"1103":[102],"1101":[304]},平台缺省或空数组=不限制)';
-COMMENT ON COLUMN qt_source_release.channel IS '发布渠道(stable正式,所有用户可收到/beta测试,仅拥有qt:source:channel:beta权限的用户可见,正式包版本号更高时所有用户收到正式包)';
+COMMENT ON COLUMN qt_source_release.channel IS '发布渠道（stable 或 beta）';
 COMMENT ON COLUMN qt_source_release.notes IS '更新说明(客户端设置页展示)';
-COMMENT ON COLUMN qt_source_release.artifacts IS '产物清单(JSON数组,当前生效全集:[{path,version,url}])';
+COMMENT ON COLUMN qt_source_release.artifacts IS '单个插件的已验签目录条目（JSON）';
 COMMENT ON COLUMN qt_source_release.rollback_to IS '指定回退到的版本号(可空)';
-COMMENT ON COLUMN qt_source_release.is_bad IS '是否标记坏包(1-是,客户端回退并拉黑该版本)';
+COMMENT ON COLUMN qt_source_release.is_bad IS '已撤销的插件版本';
 COMMENT ON COLUMN qt_source_release.is_published IS '是否发布(1-已发布,客户端可拉到)';
-COMMENT ON COLUMN qt_source_release.published_at IS '发布时间(未发布为空,manifest 里作为 publishedAt 返回)';
+COMMENT ON COLUMN qt_source_release.published_at IS '首次发布时间';
 COMMENT ON COLUMN qt_source_release.create_time IS '创建时间';
 COMMENT ON COLUMN qt_source_release.update_time IS '更新时间';
-COMMENT ON TABLE qt_source_report IS '音源包装载结果上报(装机分布统计与坏包发现)';
+COMMENT ON TABLE qt_source_report IS '音乐平台插件装载统计';
+COMMENT ON COLUMN qt_source_report.plugin_id IS '官方插件标识（历史记录为空）';
 COMMENT ON COLUMN qt_source_report.id IS '主键ID';
-COMMENT ON COLUMN qt_source_report.platform IS '客户端平台(1101/1102/1103)';
+COMMENT ON COLUMN qt_source_report.platform IS '客户端系统编号（1101 至 1106）';
 COMMENT ON COLUMN qt_source_report.app_version_code IS '客户端应用版本号';
-COMMENT ON COLUMN qt_source_report.source_version_code IS '装载的音源包版本号';
-COMMENT ON COLUMN qt_source_report.result IS '结果(ok成功/smoke_failed冒烟自检失败)';
-COMMENT ON COLUMN qt_source_report.detail IS '失败详情(可空)';
+COMMENT ON COLUMN qt_source_report.source_version_code IS '插件版本号';
+COMMENT ON COLUMN qt_source_report.result IS '装载结果（success 或 failed）';
+COMMENT ON COLUMN qt_source_report.detail IS '装载阶段（loaded 或 load_error）';
 COMMENT ON COLUMN qt_source_report.create_time IS '创建时间';
 COMMENT ON COLUMN qt_source_report.update_time IS '更新时间';

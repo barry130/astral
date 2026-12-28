@@ -1,6 +1,6 @@
 {
   "tableName": "qt_source_report",
-  "tableComment": "音源包装载结果上报(装机分布统计与坏包发现)",
+  "tableComment": "音乐平台插件装载统计",
   "moduleName": "qt",
   "className": "QtSourceReport",
   "fields": [
@@ -15,11 +15,19 @@
       "mybatisPlusIdType": "INPUT"
     },
     {
+      "columnName": "plugin_id",
+      "fieldName": "pluginId",
+      "fieldType": "String",
+      "jdbcType": "VARCHAR",
+      "comment": "官方插件标识（历史记录为空）",
+      "length": 80
+    },
+    {
       "columnName": "platform",
       "fieldName": "platform",
       "fieldType": "Long",
       "jdbcType": "BIGINT",
-      "comment": "客户端平台(1101/1102/1103)",
+      "comment": "客户端系统编号（1101 至 1106）",
       "isRequired": true,
       "defaultValue": "0"
     },
@@ -37,7 +45,7 @@
       "fieldName": "sourceVersionCode",
       "fieldType": "Long",
       "jdbcType": "BIGINT",
-      "comment": "装载的音源包版本号",
+      "comment": "插件版本号",
       "isRequired": true,
       "defaultValue": "0"
     },
@@ -46,7 +54,7 @@
       "fieldName": "result",
       "fieldType": "String",
       "jdbcType": "VARCHAR",
-      "comment": "结果(ok成功/smoke_failed冒烟自检失败)",
+      "comment": "装载结果（success 或 failed）",
       "isRequired": true,
       "defaultValue": "",
       "length": 32
@@ -56,7 +64,7 @@
       "fieldName": "detail",
       "fieldType": "String",
       "jdbcType": "VARCHAR",
-      "comment": "失败详情(可空)",
+      "comment": "装载阶段（loaded 或 load_error）",
       "length": 1024
     },
     {
@@ -78,8 +86,9 @@
   ],
   "indexes": [
     {
-      "indexName": "idx_qt_source_report_lookup",
+      "indexName": "idx_qt_plugin_report_lookup",
       "columns": [
+        "plugin_id",
         "source_version_code",
         "result"
       ]

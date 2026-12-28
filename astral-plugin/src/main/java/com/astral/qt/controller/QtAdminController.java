@@ -10,6 +10,8 @@ import com.astral.qt.QtPlugin;
 import com.astral.qt.dto.QtSourceReleaseCreateDto;
 import com.astral.qt.dto.vo.QtGithubAccelProbeVo;
 import com.astral.qt.dto.vo.QtSourceReleaseVo;
+import com.astral.qt.dto.vo.QtPluginEntry;
+import jakarta.validation.Valid;
 import com.astral.qt.entity.QtAppUpdate;
 import com.astral.qt.entity.QtAppUpdateArtifact;
 import com.astral.qt.entity.QtGithubAccel;
@@ -58,7 +60,7 @@ import org.springframework.web.bind.annotation.RestController;
         value = QtPlugin.PERM_ADMIN,
         name = "轻听管理",
         domain = "qt",
-        description = "轻听插件后台管理（用户/版本更新/音源包/加速节点）")
+        description = "轻听插件后台管理（用户/版本更新/音乐平台插件/加速节点）")
 public class QtAdminController {
 
     @Resource
@@ -408,41 +410,46 @@ public class QtAdminController {
         return Result.success();
     }
 
-    // ==================== 音源包热更新（SOURCE_UPDATE_DESIGN §5.3） ====================
+    @Operation(summary = "预览官方发行标签下的独立音乐平台插件")
+    @GetMapping("/source-releases/catalog")
+    public Result<List<QtPluginEntry>> pluginCatalog(@RequestParam String tag) {
+        return Result.success(sourceService.preview(tag));
+    }
 
-    @Operation(summary = "音源包分页列表（按平台/渠道/发布状态筛选，full=1 全量）")
+    @Operation(summary = "音乐平台插件发布列表")
     @GetMapping("/source-releases")
     public Result<Page<QtSourceReleaseVo>> sourceReleases(
             @RequestParam(defaultValue = "1") Integer pageNum,
             @RequestParam(defaultValue = "10") Integer pageSize,
             @RequestParam(required = false) Long platform,
             @RequestParam(required = false) String channel,
+            @RequestParam(required = false) String pluginId,
             @RequestParam(required = false) Boolean published,
             @RequestParam(defaultValue = "0") Integer full) {
         return Result.success(
-                sourceService.pageReleases(pageNum, pageSize, platform, channel, published, full != null && full == 1));
+                sourceService.pageReleases(pageNum, pageSize, platform, channel, published, full != null && full == 1, pluginId));
     }
 
-    @Operation(summary = "音源包装机分布统计（版本×平台×结果）")
+    @Operation(summary = "插件装载次数（插件、系统、版本、结果）")
     @GetMapping("/source-releases/stats")
     public Result<List<Map<String, Object>>> sourceReleaseStats() {
         return Result.success(sourceService.installStats());
     }
 
-    @Operation(summary = "新建音源包 release（版本号后端生成，随响应返回）")
+    @Operation(summary = "验签并创建单个插件的发布草稿")
     @PostMapping("/source-releases")
-    public Result<QtSourceReleaseVo> createSourceRelease(@RequestBody QtSourceReleaseCreateDto dto) {
+    public Result<QtSourceReleaseVo> createSourceRelease(@Valid @RequestBody QtSourceReleaseCreateDto dto) {
         return Result.success(sourceService.createRelease(dto));
     }
 
-    @Operation(summary = "编辑音源包（platforms/channel/notes/appVersionCodes/artifacts 按 path 合并）")
+    @Operation(summary = "编辑未发布插件的投放范围和更新说明")
     @PutMapping("/source-releases/{id}")
-    public Result<Void> updateSourceRelease(@PathVariable Long id, @RequestBody QtSourceReleaseCreateDto dto) {
+    public Result<Void> updateSourceRelease(@PathVariable Long id, @Valid @RequestBody QtSourceReleaseCreateDto dto) {
         sourceService.updateRelease(id, dto);
         return Result.success();
     }
 
-    @Operation(summary = "发布音源包")
+    @Operation(summary = "发布音乐平台插件")
     @PostMapping("/source-releases/{id}/publish")
     public Result<Void> publishSourceRelease(@PathVariable Long id) {
         sourceService.publish(id);
@@ -456,14 +463,14 @@ public class QtAdminController {
         return Result.success();
     }
 
-    @Operation(summary = "标记坏包（可带 rollbackTo 指定回退版本）")
+    @Operation(summary = "撤销插件版本（可带 rollbackTo 指定回退版本）")
     @PostMapping("/source-releases/{id}/bad")
     public Result<Void> markSourceReleaseBad(@PathVariable Long id, @RequestParam(required = false) Long rollbackTo) {
         sourceService.markBad(id, rollbackTo);
         return Result.success();
     }
 
-    @Operation(summary = "删除音源包（仅未发布允许）")
+    @Operation(summary = "删除音乐平台插件（仅未发布允许）")
     @DeleteMapping("/source-releases/{id}")
     public Result<Void> deleteSourceRelease(@PathVariable Long id) {
         sourceService.deleteRelease(id);
