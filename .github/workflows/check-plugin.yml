@@ -1,0 +1,75 @@
+name: Validate plugins
+on:
+  push:
+    branches: [ci/qt-plugins-baseline-a-20261228]
+permissions:
+  contents: write
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    env:
+      QT_SKIP_SIGN: '1'
+      QT_NET_TESTS: '0'
+      NO_COLOR: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Check 1
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          (
+            set -e
+            mvn -B -ntp -pl astral-plugin -am '-Dtest=AiMcpServerServiceHeadersTest' -Dsurefire.failIfNoSpecifiedTests=false test > "$RUNNER_TEMP/baseline.log" 2>&1 || {
+              grep -E 'Tests run:|lambda cache|BUILD FAILURE' "$RUNNER_TEMP/baseline.log" | tail -12
+              exit 1
+            }
+            grep -E 'Tests run:|BUILD SUCCESS' "$RUNNER_TEMP/baseline.log" | tail -10
+          ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
+      - name: Check 2
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          (
+            set -e
+            mvn -B -ntp checkstyle:checkstyle-aggregate > "$RUNNER_TEMP/style.log" 2>&1 || { tail -12 "$RUNNER_TEMP/style.log"; exit 1; }
+            python -c 'import xml.etree.ElementTree as et,os,collections; t=et.parse("target/checkstyle-result.xml");print("Total style",len(t.findall(".//error")));[print(os.path.basename(x.get("name")),len(x),dict(collections.Counter((e.get("severity"),e.get("source").split(".")[-1]) for e in x))) for x in t.findall(".//file") if len(x) and os.path.basename(x.get("name")) in ["QtSourceRelease.java","QtSourceReport.java","QtSourceReleaseMapper.java","QtPluginEntry.java","QtSourceManifestVo.java","QtSourceReportDto.java","QtSourceReleaseCreateDto.java","QtSourceReleaseVo.java","QtPluginCatalog.java","QtSourceService.java","QtAppController.java","QtAdminController.java","PluginIsolationTest.java","QtPlugin.java","QtSourceServiceAdmissionTest.java","QtSourceServiceReportTest.java","QtPluginCatalogTest.java","QtPluginCatalogHttpTest.java","page.tsx","perm.ts","NoticeManagement.tsx","MusicToolProvider.java","DataScopeResolver.java","qt.ts","SourceReleasesTab.tsx","AdminHttpAcceptanceTest.java","QtPluginRoutesMapper.java","QtPluginRoutesService.java","QtAppUserController.java","QtUserService.java"]]'
+          ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
+      - name: Send validation summary
+        if: always()
+        shell: bash
+        env:
+          QA_RESULT: ${{ job.status }}
+        run: |
+          set -eu
+          echo "$GITHUB_SHA $QA_RESULT $GITHUB_RUN_ID" > "$RUNNER_TEMP/report.txt"
+          for step in "$RUNNER_TEMP"/step-*.log; do
+            if [ -f "$step" ]; then
+              echo "== $(basename "$step")" >> "$RUNNER_TEMP/report.txt"
+              sed -E 's/\x1b\[[0-9;]*m//g' "$step" | grep -viE '(^|[^a-z])(cookie|token|privatekey|authorization|secret|signing.key|bearer)[ :=]|https?://' | cut -c1-260 | tail -150 >> "$RUNNER_TEMP/report.txt" || true
+            fi
+          done
+          export GIT_INDEX_FILE="$RUNNER_TEMP/results.index"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git read-tree --empty
+          git update-index --add --cacheinfo 100644,"$(git hash-object -w "$RUNNER_TEMP/report.txt")",report.txt
+          ref=refs/heads/ci/qa-results-abase-20261228
+          parent=()
+          if git ls-remote --exit-code origin "$ref" >/dev/null; then
+            git fetch --no-tags origin "$ref"
+            parent=(-p FETCH_HEAD)
+          fi
+          report=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "ci: results for $GITHUB_SHA")
+          git push origin "$report:$ref"
