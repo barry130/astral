@@ -1,34 +1,234 @@
-498d30be98ec7be9fdedd5a351fa1ea93e7b9f9f success 52248642894
+29a25e1e4202069cdbee7305a1e21927bb95715b failure 52249010361
 == step-1.log
+07:38:05.094 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-15, reason=StreamReadException
+07:38:05.098 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-16, reason=StreamReadException
+07:38:05.102 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-17, reason=StreamReadException
+07:38:05.106 [main] WARN com.astral.storage.service.LegacyUploadRecoveryJob -- 直传回执登记待恢复: uploadId=invalid-18, reason=StreamReadException
+07:38:06.674 [main] WARN com.astral.storage.service.HttpUploadGateway -- 上游 TLS 连接失败: uploadId=upload-1, reason=SSLException
+07:38:06.676 [main] WARN com.astral.storage.service.HttpUploadGateway -- 上游 TLS 连接失败: uploadId=upload-1, reason=IOException
+07:38:20.595 [main] WARN com.astral.ai.tool.declarative.HttpToolExecutor -- [AI] HTTP 工具 bounded_fixture 执行失败: IOException
+07:38:26.228 [main] WARN org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver -- Resolved [org.springframework.web.bind.MethodArgumentNotValidException: Validation failed for argument [1] in public com.astral.common.result.Result<com.ast
+[ERROR] Tests run: 3, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 0.078 s <<< FAILURE! -- in com.astral.ai.service.AiMcpServerServiceHeadersTest
+[ERROR] com.astral.ai.service.AiMcpServerServiceHeadersTest.updateWithoutHeadersPayloadKeepsStoredRowUntouched -- Time elapsed: 0.071 s <<< ERROR!
+com.baomidou.mybatisplus.core.exceptions.MybatisPlusException: can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+	at com.baomidou.mybatisplus.core.toolkit.ExceptionUtils.mpe(ExceptionUtils.java:49)
+[ERROR] com.astral.ai.service.AiMcpServerServiceHeadersTest.updatePreservesMaskedSensitiveHeadersAndReEncryptsLegacyPlaintext -- Time elapsed: 0.002 s <<< ERROR!
+com.baomidou.mybatisplus.core.exceptions.MybatisPlusException: can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+	at com.baomidou.mybatisplus.core.toolkit.ExceptionUtils.mpe(ExceptionUtils.java:49)
+07:38:31.587 [main] WARN com.astral.ai.service.AiChatOrchestrator -- [AI] 工具执行失败 tool=fixture_tool type=IllegalStateException
+07:38:32.104 [main] WARN com.astral.ai.service.AiChatOrchestrator -- [AI] 工具执行失败 tool=fixture_tool type=IllegalStateException
+java.lang.IllegalStateException: response interrupted
+org.mybatis.spring.MyBatisSystemException: 
+### Error querying database.  Cause: java.lang.IllegalStateException: fixture document failure
+### Cause: java.lang.IllegalStateException: fixture document failure
+	at org.mybatis.spring.MyBatisExceptionTranslator.translateExceptionIfPossible(MyBatisExceptionTranslator.java:101)
+Caused by: org.apache.ibatis.exceptions.PersistenceException: 
+### Error querying database.  Cause: java.lang.IllegalStateException: fixture document failure
+### Cause: java.lang.IllegalStateException: fixture document failure
+	at org.apache.ibatis.exceptions.ExceptionFactory.wrapException(ExceptionFactory.java:30)
+Caused by: java.lang.IllegalStateException: fixture document failure
+07:39:55.258 [main] WARN com.astral.checkin.CheckinRetentionParticipant -- Checkin retention deferred ledger=OPERATIONS id=40 cause=UncategorizedSQLException
+[INFO] Running com.astral.qt.config.QtGlobalExceptionHandlerTest
+07:39:55.723 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=COMMON005, msg=权限不足
+07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=AUTH001, msg=用户未登录
+07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=AUTH008, msg=登录尝试次数过多，请60秒后再试
+07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=PLUGIN002, msg=系统内置插件{0}不允许禁用
+07:39:55.724 [main] WARN com.astral.qt.config.QtGlobalExceptionHandler -- [QtPlugin] 拦截器业务异常 code=null, msg=invalid payload
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
+[INFO] Running com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Running com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.245 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Running com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.196 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Running com.astral.qt.service.QtSourceServiceAdmissionTest
+07:40:06.003 [main] WARN com.astral.qt.service.QtSourceService -- 跳过无效的插件投放条件 id=9
+07:40:06.005 [main] WARN com.astral.qt.service.QtSourceService -- 跳过无效的插件投放条件 id=9
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.136 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[ERROR] Errors: 
+[ERROR]   AiMcpServerServiceHeadersTest.updatePreservesMaskedSensitiveHeadersAndReEncryptsLegacyPlaintext:90 » MybatisPlus can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+[ERROR]   AiMcpServerServiceHeadersTest.updateWithoutHeadersPayloadKeepsStoredRowUntouched:118 » MybatisPlus can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+[ERROR] Tests run: 972, Failures: 0, Errors: 2, Skipped: 27
+[ERROR] astral-plugin ...................................... FAILURE [02:27 min]
+[ERROR] BUILD FAILURE
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project astral-plugin: 
+[ERROR] 
+[ERROR] See /home/runner/work/astral/astral/astral-plugin/target/surefire-reports for the individual test results.
+[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :astral-plugin
+== step-2.log
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] 
+[INFO] astral ............................................. SUCCESS [  1.698 s]
+[INFO] astral-common ...................................... SUCCESS [  0.993 s]
+[INFO] astral-schema ...................................... SUCCESS [  0.490 s]
+[INFO] astral-dao ......................................... SUCCESS [  0.570 s]
+[INFO] astral-log ......................................... SUCCESS [  0.107 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.039 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.435 s]
+[INFO] astral-job ......................................... SUCCESS [  1.924 s]
+[INFO] astral-system ...................................... SUCCESS [  1.074 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.337 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.238 s]
+[INFO] astral-plugin ...................................... SUCCESS [  4.739 s]
+[INFO] astral-server ...................................... SUCCESS [  0.281 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  14.140 s
+[INFO] Finished at: 2026-12-28T07:40:21Z
+[INFO] ------------------------------------------------------------------------
+[INFO] astral-log ......................................... SKIPPED
+[INFO] astral-plugin-api .................................. SKIPPED
+[INFO] astral-auth ........................................ SKIPPED
+[INFO] astral-job ......................................... SKIPPED
+[INFO] astral-system ...................................... SKIPPED
+[INFO] astral-monitor ..................................... SKIPPED
+[INFO] astral-sequence .................................... SKIPPED
+[INFO] astral-plugin ...................................... SKIPPED
+[INFO] astral-server ...................................... SKIPPED
+[INFO] astral ............................................. SUCCESS [ 19.481 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  20.605 s
+[INFO] Finished at: 2026-12-28T07:40:43Z
+[INFO] ------------------------------------------------------------------------
+./target/checkstyle-result.xml
+806
+[ERROR] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:42 min
+[INFO] Finished at: 2026-12-28T07:42:27Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project astral-server: Could not resolve dependencies for project com.astral:astral-server:jar:1.0.0
+[ERROR] dependency: com.astral:astral-plugin:jar:1.0.0 (compile)
+[ERROR] 	prefixes: Path com/astral/astral-plugin/1.0.0/astral-plugin-1.0.0.jar NOT allowed from central
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] 
+[ERROR] After correcting the problems, you can resume the build with the command
+[ERROR]   mvn <args> -rf :astral-server
+== step-3.log
 
-added 342 packages in 16s
-src/app/dashboard/qt/page.tsx 251ms (unchanged)
-src/lib/perm.ts 8ms (unchanged)
-src/components/admin/NoticeManagement.tsx 59ms (unchanged)
-src/api/qt.ts 19ms
-src/app/dashboard/qt/SourceReleasesTab.tsx 58ms
- astral-front/src/api/qt.ts                         |  13 +-
- .../src/app/dashboard/qt/SourceReleasesTab.tsx     | 562 ++++++++++++++++-----
- .../astral/qt/controller/QtAdminController.java    |   8 +-
- .../com/astral/qt/controller/QtAppController.java  |   7 +-
- .../astral/qt/controller/QtAppUserController.java  |   2 +-
- .../java/com/astral/qt/dto/vo/QtPluginEntry.java   |  16 +-
- .../com/astral/qt/dto/vo/QtSourceManifestVo.java   |   3 +-
- .../com/astral/qt/mapper/QtPluginRoutesMapper.java |   3 +-
- .../com/astral/qt/service/QtPluginCatalog.java     | 102 +++-
- .../astral/qt/service/QtPluginRoutesService.java   |  58 ++-
- .../com/astral/qt/service/QtSourceService.java     |  90 ++--
- .../java/com/astral/qt/service/QtUserService.java  |   4 +-
- .../astral/qt/service/QtPluginCatalogHttpTest.java |  20 +-
- .../com/astral/qt/service/QtPluginCatalogTest.java |  16 +-
- .../qt/service/QtSourceServiceAdmissionTest.java   |  67 ++-
- .../qt/service/QtSourceServiceReportTest.java      |   9 +-
- .../server/acceptance/AdminHttpAcceptanceTest.java | 140 +++--
- 17 files changed, 856 insertions(+), 264 deletions(-)
-[ci/plugin-v2-a-20261228 0457275] style: format changed plugin files with the repository tools
- 17 files changed, 856 insertions(+), 264 deletions(-)
-remote: 
-remote: Create a pull request for 'ci/plugin-format-a-20261228' on GitHub by visiting:        
-remote: 
- * [new branch]      HEAD -> ci/plugin-format-a-20261228
-0457275a7a4734d8d96ff6c4726452fc276b80de
+added 342 packages in 12s
+
+added 29 packages in 1s
+✔ unavailable storage still follows the system until a user makes an explicit choice (11.550843ms)
+✔ preferences synchronize across tabs and removing them restores system following (8.553841ms)
+✔ the last unsubscribe removes shared native media and storage listeners (7.637121ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (177.049562ms)
+ℹ tests 282
+ℹ suites 0
+ℹ pass 282
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 85354.084087
+== step-4.log
+
+> astral-front@1.0.0 lint
+> eslint src/
+
+
+> astral-front@1.0.0 format:check
+> prettier --check src/
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> astral-front@1.0.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.js took 15ms
+Warning: Custom Cache-Control headers detected for the following routes:
+  - /_next/static/:path*
+
+Setting a custom Cache-Control header can break Next.js development behavior.
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 8.1s
+  Running TypeScript ...
+  Finished TypeScript in 11.3s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/50) ...
+  Generating static pages using 3 workers (12/50) 
+  Generating static pages using 3 workers (24/50) 
+  Generating static pages using 3 workers (37/50) 
+✓ Generating static pages using 3 workers (50/50) in 797ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /403
+├ ○ /dashboard
+├ ○ /dashboard/alert
+├ ○ /dashboard/cms
+├ ○ /dashboard/cms/category
+├ ○ /dashboard/cms/comment
+├ ○ /dashboard/cms/page
+├ ƒ /dashboard/cms/page/[id]
+├ ○ /dashboard/cms/page/new
+├ ○ /dashboard/cms/post
+├ ƒ /dashboard/cms/post/[id]
+├ ○ /dashboard/cms/post/new
+├ ○ /dashboard/cms/setting
+├ ○ /dashboard/cms/share
+├ ○ /dashboard/cms/tag
+├ ○ /dashboard/config
+├ ○ /dashboard/feedback
+├ ○ /dashboard/job
+├ ○ /dashboard/log
+├ ○ /dashboard/plugin
+├ ○ /dashboard/plugin/ai
+├ ○ /dashboard/plugin/ai/assistant
+├ ○ /dashboard/plugin/ai/qa
+├ ○ /dashboard/plugin/checkin
+├ ○ /dashboard/plugin/storage
+├ ○ /dashboard/profile
+├ ○ /dashboard/qt
+├ ○ /dashboard/qt/recommendations
+├ ○ /dashboard/sequence
+├ ○ /dashboard/statistics
+├ ○ /dashboard/system/config
+├ ○ /dashboard/system/dict
+├ ○ /dashboard/system/mail
+├ ○ /dashboard/system/mail/account
+├ ○ /dashboard/system/mail/message-template
+├ ○ /dashboard/system/mail/notify-rule
+├ ○ /dashboard/system/mail/sms-provider
+├ ○ /dashboard/system/menu
+├ ○ /dashboard/system/message/statistics
+├ ○ /dashboard/system/permission
+├ ○ /dashboard/system/role
+├ ○ /dashboard/system/table-schema
+├ ○ /dashboard/system/token
+├ ○ /dashboard/system/user
+├ ○ /files
+├ ○ /icon.svg
+├ ○ /imgbed
+├ ○ /lightlisten
+└ ○ /login
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
