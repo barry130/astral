@@ -1,0 +1,250 @@
+96d41482c567da0da3d983b889dca6991ccbb3eb success 52314501251
+== step-1.log
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 211, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.008 s -- in com.astral.qt.service.QtPluginDnsTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.252 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.229 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.012 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 977, Failures: 0, Errors: 0, Skipped: 8
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.53 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 19.53 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+== step-2.log
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-plugin-api ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 5 files clean - 0 needs changes to be clean, 5 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] -----------------------< com.astral:astral-auth >-----------------------
+[INFO] Building astral-auth 1.0.0                                        [7/13]
+[INFO]   from astral-auth/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-auth ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 40 files clean - 0 needs changes to be clean, 40 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] -----------------------< com.astral:astral-job >------------------------
+[INFO] Building astral-job 1.0.0                                         [8/13]
+[INFO]   from astral-job/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-job ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 69 files clean - 0 needs changes to be clean, 69 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ----------------------< com.astral:astral-system >----------------------
+[INFO] Building astral-system 1.0.0                                      [9/13]
+[INFO]   from astral-system/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-system ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 122 files clean - 0 needs changes to be clean, 122 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ---------------------< com.astral:astral-monitor >----------------------
+[INFO] Building astral-monitor 1.0.0                                    [10/13]
+[INFO]   from astral-monitor/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-monitor ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 46 files clean - 0 needs changes to be clean, 46 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ---------------------< com.astral:astral-sequence >---------------------
+[INFO] Building astral-sequence 1.0.0                                   [11/13]
+[INFO]   from astral-sequence/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-sequence ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 35 files clean - 0 needs changes to be clean, 35 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ----------------------< com.astral:astral-plugin >----------------------
+[INFO] Building astral-plugin 1.0.0                                     [12/13]
+[INFO]   from astral-plugin/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-plugin ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 560 files clean - 0 needs changes to be clean, 560 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] 
+[INFO] ----------------------< com.astral:astral-server >----------------------
+[INFO] Building astral-server 1.0.0                                     [13/13]
+[INFO]   from astral-server/pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- spotless:2.44.3:check (default-cli) @ astral-server ---
+[INFO] Index file does not exist. Fallback to an empty index
+[INFO] Spotless.Java is keeping 36 files clean - 0 needs changes to be clean, 36 were already clean, 0 were skipped because caching determined they were already clean
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for astral 1.0.0:
+[INFO] 
+[INFO] astral ............................................. SUCCESS [  1.516 s]
+[INFO] astral-common ...................................... SUCCESS [  0.796 s]
+[INFO] astral-schema ...................................... SUCCESS [  0.338 s]
+[INFO] astral-dao ......................................... SUCCESS [  0.379 s]
+[INFO] astral-log ......................................... SUCCESS [  0.075 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  0.027 s]
+[INFO] astral-auth ........................................ SUCCESS [  0.271 s]
+[INFO] astral-job ......................................... SUCCESS [  1.674 s]
+[INFO] astral-system ...................................... SUCCESS [  0.828 s]
+[INFO] astral-monitor ..................................... SUCCESS [  0.252 s]
+[INFO] astral-sequence .................................... SUCCESS [  0.183 s]
+[INFO] astral-plugin ...................................... SUCCESS [  3.614 s]
+[INFO] astral-server ...................................... SUCCESS [  0.233 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  11.038 s
+[INFO] Finished at: 2026-12-28T14:31:45Z
+[INFO] ------------------------------------------------------------------------
+Total style 781
+DataScopeResolver.java 1 {('warning', 'NPathComplexityCheck'): 1}
+MusicToolProvider.java 3 {('warning', 'NPathComplexityCheck'): 1, ('warning', 'MethodNameCheck'): 2}
+QtAdminController.java 1 {('warning', 'NPathComplexityCheck'): 1}
+QtSourceService.java 2 {('warning', 'NPathComplexityCheck'): 2}
+QtPluginDns.java 2 {('warning', 'NPathComplexityCheck'): 2}
+QtUserService.java 10 {('warning', 'DeclarationOrderCheck'): 8, ('warning', 'ParameterAssignmentCheck'): 2}
+[INFO] astral-common ...................................... SUCCESS [  4.147 s]
+[INFO] astral-schema ...................................... SUCCESS [  4.727 s]
+[INFO] astral-dao ......................................... SUCCESS [  5.251 s]
+[INFO] astral-log ......................................... SUCCESS [  2.765 s]
+[INFO] astral-plugin-api .................................. SUCCESS [  1.701 s]
+[INFO] astral-auth ........................................ SUCCESS [  4.694 s]
+[INFO] astral-job ......................................... SUCCESS [  8.527 s]
+[INFO] astral-system ...................................... SUCCESS [  7.611 s]
+[INFO] astral-monitor ..................................... SUCCESS [  4.863 s]
+[INFO] astral-sequence .................................... SUCCESS [  4.052 s]
+[INFO] astral-plugin ...................................... SUCCESS [ 26.868 s]
+[INFO] astral-server ...................................... SUCCESS [  3.926 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  01:21 min
+[INFO] Finished at: 2026-12-28T14:33:24Z
+[INFO] ------------------------------------------------------------------------
+SpotBugs reports 12 issues 545
+QtAdminController.java 207 BX_UNBOXING_IMMEDIATELY_REBOXED 2
+== step-3.log
+
+added 342 packages in 13s
+
+added 29 packages in 1s
+✔ unavailable storage still follows the system until a user makes an explicit choice (9.44958ms)
+✔ preferences synchronize across tabs and removing them restores system following (5.81371ms)
+✔ the last unsubscribe removes shared native media and storage listeners (5.222211ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (132.018322ms)
+ℹ tests 283
+ℹ suites 0
+ℹ pass 283
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64984.672995
+== step-4.log
+
+> astral-front@1.0.0 lint
+> eslint src/
+
+
+> astral-front@1.0.0 format:check
+> prettier --check src/
+
+Checking formatting...
+All matched files use Prettier code style!
+
+> astral-front@1.0.0 build
+> next build
+
+▲ Next.js 16.5.0 (Turbopack)
+✓ Running next.config.js took 11ms
+Warning: Custom Cache-Control headers detected for the following routes:
+  - /_next/static/:path*
+
+Setting a custom Cache-Control header can break Next.js development behavior.
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.0s
+  Running TypeScript ...
+  Finished TypeScript in 8.4s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/50) ...
+  Generating static pages using 3 workers (12/50) 
+  Generating static pages using 3 workers (24/50) 
+  Generating static pages using 3 workers (37/50) 
+✓ Generating static pages using 3 workers (50/50) in 569ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /403
+├ ○ /dashboard
+├ ○ /dashboard/alert
+├ ○ /dashboard/cms
+├ ○ /dashboard/cms/category
+├ ○ /dashboard/cms/comment
+├ ○ /dashboard/cms/page
+├ ƒ /dashboard/cms/page/[id]
+├ ○ /dashboard/cms/page/new
+├ ○ /dashboard/cms/post
+├ ƒ /dashboard/cms/post/[id]
+├ ○ /dashboard/cms/post/new
+├ ○ /dashboard/cms/setting
+├ ○ /dashboard/cms/share
+├ ○ /dashboard/cms/tag
+├ ○ /dashboard/config
+├ ○ /dashboard/feedback
+├ ○ /dashboard/job
+├ ○ /dashboard/log
+├ ○ /dashboard/plugin
+├ ○ /dashboard/plugin/ai
+├ ○ /dashboard/plugin/ai/assistant
+├ ○ /dashboard/plugin/ai/qa
+├ ○ /dashboard/plugin/checkin
+├ ○ /dashboard/plugin/storage
+├ ○ /dashboard/profile
+├ ○ /dashboard/qt
+├ ○ /dashboard/qt/recommendations
+├ ○ /dashboard/sequence
+├ ○ /dashboard/statistics
+├ ○ /dashboard/system/config
+├ ○ /dashboard/system/dict
+├ ○ /dashboard/system/mail
+├ ○ /dashboard/system/mail/account
+├ ○ /dashboard/system/mail/message-template
+├ ○ /dashboard/system/mail/notify-rule
+├ ○ /dashboard/system/mail/sms-provider
+├ ○ /dashboard/system/menu
+├ ○ /dashboard/system/message/statistics
+├ ○ /dashboard/system/permission
+├ ○ /dashboard/system/role
+├ ○ /dashboard/system/table-schema
+├ ○ /dashboard/system/token
+├ ○ /dashboard/system/user
+├ ○ /files
+├ ○ /icon.svg
+├ ○ /imgbed
+├ ○ /lightlisten
+└ ○ /login
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
