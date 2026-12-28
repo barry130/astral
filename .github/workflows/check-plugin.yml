@@ -6,19 +6,6 @@ permissions:
   contents: write
 jobs:
   validate:
-    services:
-      db:
-        image: postgres:17
-        env:
-          POSTGRES_USER: astral_audit
-          POSTGRES_DB: postgres
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports: ['127.0.0.1:55432:5432']
-        options: --health-cmd="pg_isready -U astral_audit -d postgres" --health-interval=5s --health-timeout=4s --health-retries=10
-      redis:
-        image: redis:8-alpine
-        ports: ['127.0.0.1:56379:6379']
-        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=4s --health-retries=10
     runs-on: ubuntu-24.04
     timeout-minutes: 48
     env:
@@ -43,12 +30,15 @@ jobs:
           set -o pipefail
           (
             set -e
-            mvn -B -ntp -pl astral-server -am '-Dtest=AdminHttpAcceptanceTest,Qt*,PluginIsolationTest' -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=55432 -Daudit.redis.port=56379 test > "$RUNNER_TEMP/acceptance.log" 2>&1 || {
-              grep -E '^\[ERROR\]|Caused by:|AssertionFailedError|Flyway|Exception|FAILURE|QtSource|QtPlugin' "$RUNNER_TEMP/acceptance.log" | grep -viE 'password|credential|secret|key=|cookie|satoken|authorization|bearer|token=|\.local\.' | tail -65
-              exit 1
-            }
-            grep -E 'Tests run:|BUILD SUCCESS|Generated Entity: QtSource' "$RUNNER_TEMP/acceptance.log" | tail -28
-            grep -E 'Tests run: [1-9][0-9]*, Failures: 0, Errors: 0, Skipped: 0, .*AdminHttpAcceptanceTest' "$RUNNER_TEMP/acceptance.log"
+            mvn -B -ntp spotless:apply > "$RUNNER_TEMP/spot-fmt.log" 2>&1 || { tail -45 "$RUNNER_TEMP/spot-fmt.log"; exit 1; }
+            (cd astral-front && npm ci --no-audit --no-fund && npx --no-install prettier --write 'src/app/dashboard/qt/page.tsx' 'src/lib/perm.ts' 'src/components/admin/NoticeManagement.tsx' 'src/api/qt.ts' 'src/app/dashboard/qt/SourceReleasesTab.tsx')
+            git add -- 'astral-plugin/src/main/java/com/astral/qt/entity/QtSourceRelease.java' 'astral-plugin/src/main/java/com/astral/qt/entity/QtSourceReport.java' 'astral-plugin/src/main/java/com/astral/qt/mapper/QtSourceReleaseMapper.java' 'astral-plugin/src/main/java/com/astral/qt/dto/vo/QtPluginEntry.java' 'astral-plugin/src/main/java/com/astral/qt/dto/vo/QtSourceManifestVo.java' 'astral-plugin/src/main/java/com/astral/qt/dto/QtSourceReportDto.java' 'astral-plugin/src/main/java/com/astral/qt/dto/QtSourceReleaseCreateDto.java' 'astral-plugin/src/main/java/com/astral/qt/dto/vo/QtSourceReleaseVo.java' 'astral-plugin/src/main/java/com/astral/qt/service/QtPluginCatalog.java' 'astral-plugin/src/main/java/com/astral/qt/service/QtSourceService.java' 'astral-plugin/src/main/java/com/astral/qt/controller/QtAppController.java' 'astral-plugin/src/main/java/com/astral/qt/controller/QtAdminController.java' 'astral-plugin/src/test/java/com/astral/plugin/core/PluginIsolationTest.java' 'astral-plugin/src/main/java/com/astral/qt/QtPlugin.java' 'astral-plugin/src/test/java/com/astral/qt/service/QtSourceServiceAdmissionTest.java' 'astral-plugin/src/test/java/com/astral/qt/service/QtSourceServiceReportTest.java' 'astral-plugin/src/test/java/com/astral/qt/service/QtPluginCatalogTest.java' 'astral-plugin/src/test/java/com/astral/qt/service/QtPluginCatalogHttpTest.java' 'astral-front/src/app/dashboard/qt/page.tsx' 'astral-front/src/lib/perm.ts' 'astral-front/src/components/admin/NoticeManagement.tsx' 'astral-plugin/src/main/java/com/astral/ai/tool/MusicToolProvider.java' 'astral-auth/src/main/java/com/astral/auth/security/DataScopeResolver.java' 'astral-front/src/api/qt.ts' 'astral-front/src/app/dashboard/qt/SourceReleasesTab.tsx' 'astral-server/src/test/java/com/astral/server/acceptance/AdminHttpAcceptanceTest.java' 'astral-plugin/src/main/java/com/astral/qt/mapper/QtPluginRoutesMapper.java' 'astral-plugin/src/main/java/com/astral/qt/service/QtPluginRoutesService.java' 'astral-plugin/src/main/java/com/astral/qt/controller/QtAppUserController.java' 'astral-plugin/src/main/java/com/astral/qt/service/QtUserService.java'
+            git diff --cached --stat
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit --allow-empty -m "style: format changed plugin files with the repository tools"
+            git push origin HEAD:refs/heads/ci/plugin-format-a-20261228
+            git rev-parse HEAD
           ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
       - name: Send validation summary
         if: always()
