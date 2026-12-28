@@ -275,6 +275,12 @@ class AdminHttpAcceptanceTest {
             database.update(sql, row, id, version, "2.0", "1103", entry.toString());
             assertReply(request("POST", root + "/" + row + "/publish", null, admin.headers(true)), 200, 200);
         }
+        var legacy = request("GET", "/api/v1/app/source/manifest?platform=1103&hostApiVersion=1", null, Map.of());
+        assertReply(legacy, 200, 200);
+        var retired = legacy.body().path("data");
+        assertEquals(3, retired.path("schema").asInt());
+        assertFalse(retired.hasNonNull("release"));
+        assertFalse(retired.has("plugins"));
         var response = request("GET", path, null, Map.of());
         assertReply(response, 200, 200);
         var catalog = response.body().path("data");

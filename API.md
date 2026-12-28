@@ -349,9 +349,12 @@
 | GET | `/version/check?type=&version=&versionName=` | 校验是否官方版本 |
 | GET | `/github/accels` | GitHub 加速节点列表 |
 | GET | `/source/plugins?platform=&appVersionCode=&hostApiVersion=2` | 获取适配设备与可见渠道的插件目录 |
+| GET | `/source/manifest` | 旧客户端固定收到协议 3 的空发行结果，保持本机已装版本 |
 | POST | `/source/report` | 按官方插件、设备及版本上报加载结果 |
 
 插件目录返回 `schema: 4`、`hostApiVersion: 2`、`plugins` 和 `revokedVersions`。每项指定独立插件标识、清单、版本、下载地址、字节数和 SHA-256。即使没有可用版本，也可能有须停用的撤销记录。ETag 随可见内容变化，按登录态隔离。上报字段为 `pluginId`、`platform`、`appVersionCode`、`sourceVersionCode`、`result`（success 或 failed）和 `detail`（loaded 或 load_error）。
+
+覆盖更新顺序为先执行插件与路由表迁移、部署接口，再上架对应系统的八个签名插件，核对公开渠道目录后投放客户端。旧版安装记录只在设备读取，旧整包版本号与插件版本号分别计数。升级后在启动或恢复联网时补齐缺少的平台。
 
 ### 7.3 管理端 `/api/v1/admin/qt`（宿主管理员）
 | 方法 | URL | 作用 |

@@ -32,6 +32,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * 轻听 App 公共控制器
@@ -135,6 +136,13 @@ public class QtAppController {
         update.setMd5(null);
         update.setIsGithub(0L);
         update.setArtifacts(null);
+    }
+
+    /** 旧客户端在应用升级前仍会轮询此地址。固定返回无更新，避免把插件误识别成整包。 */
+    @Operation(summary = "旧客户端更新检查（已停止投放）", deprecated = true)
+    @GetMapping("/source/manifest")
+    public Result<ObjectNode> retiredSourceManifest() {
+        return Result.success(objectMapper.createObjectNode().put("schema", 3).putNull("release"));
     }
 
     /** 仅管理员授予的渠道可见；同一客户端切换账号后重新计算目录与 ETag。 */
