@@ -152,10 +152,7 @@ public class QtPluginCatalog {
                         && "script".equals(string(item, "format", 12)),
                 "插件版本或格式不兼容");
         require(
-                size > 0
-                        && size <= LIMIT
-                        && hash.matches("[a-f0-9]{64}")
-                        && url.equals(string(item, "url", 512)),
+                size > 0 && size <= LIMIT && hash.matches("[a-f0-9]{64}") && url.equals(string(item, "url", 512)),
                 "插件大小、摘要或地址不合法");
         List<Long> systems = new ArrayList<>();
         require(item.path("systems").isArray(), "缺少支持系统");
