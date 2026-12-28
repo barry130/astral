@@ -63,16 +63,7 @@ jobs:
             mvn -B -ntp checkstyle:checkstyle-aggregate > "$RUNNER_TEMP/style.log" 2>&1 || { tail -12 "$RUNNER_TEMP/style.log"; exit 1; }
             python -c 'import xml.etree.ElementTree as et,os,collections; t=et.parse("target/checkstyle-result.xml");print("Total style",len(t.findall(".//error")));[print(os.path.basename(x.get("name")),len(x),dict(collections.Counter((e.get("severity"),e.get("source").split(".")[-1]) for e in x))) for x in t.findall(".//file") if len(x) and os.path.basename(x.get("name")) in ["AiMcpServerServiceHeadersTest.java","QtSourceRelease.java","QtSourceReport.java","QtSourceReleaseMapper.java","QtPluginEntry.java","QtSourceManifestVo.java","QtSourceReportDto.java","QtSourceReleaseCreateDto.java","QtSourceReleaseVo.java","QtPluginCatalog.java","QtSourceService.java","QtAppController.java","QtAdminController.java","PluginIsolationTest.java","QtPlugin.java","QtSourceServiceAdmissionTest.java","QtSourceServiceReportTest.java","QtPluginCatalogTest.java","QtPluginCatalogHttpTest.java","page.tsx","perm.ts","NoticeManagement.tsx","MusicToolProvider.java","DataScopeResolver.java","qt.ts","SourceReleasesTab.tsx","AdminHttpAcceptanceTest.java","QtPluginRoutesMapper.java","QtPluginRoutesService.java","QtAppUserController.java","QtUserService.java"]]'
             mvn -B -ntp spotbugs:spotbugs | tail -18
-            python - <<'PY'
-            import collections, glob, xml.etree.ElementTree as et
-            for file in glob.glob('**/spotbugsXml.xml', recursive=True):
-                issues = et.parse(file).findall(".//BugInstance")
-                print(file, 'total', len(issues))
-                for bug in issues:
-                    loc = bug.find('SourceLine')
-                    if loc is not None and loc.get('sourcefile') in ["QtSourceRelease.java","QtSourceReport.java","QtSourceReleaseMapper.java","QtSourceArtifactVo.java","QtPluginEntry.java","QtSourceManifestVo.java","QtSourceReportDto.java","QtSourceReleaseCreateDto.java","QtSourceReleaseVo.java","QtPluginCatalog.java","QtPackHeaderProbe.java","QtSourceService.java","QtAppController.java","QtAdminController.java","PluginIsolationTest.java","QtPlugin.java","QtSourceServiceAdmissionTest.java","QtSourceServiceReportTest.java","QtPluginCatalogTest.java","QtPluginCatalogHttpTest.java","QtPackHeaderProbeHttpTest.java","QtPackHeaderProbeTest.java","MusicToolProvider.java","DataScopeResolver.java","AdminHttpAcceptanceTest.java","QtPluginRoutesMapper.java","QtPluginRoutesService.java","QtAppUserController.java","QtUserService.java","AiMcpServerServiceHeadersTest.java"]:
-                        print(loc.get('sourcefile'), loc.get('start'),bug.get('type'),bug.get('priority'))
-          PY
+            python -c 'import collections, glob, xml.etree.ElementTree as et; reports=[(f,et.parse(f).findall(".//BugInstance")) for f in glob.glob("**/spotbugsXml.xml", recursive=True)];print("SpotBugs reports",len(reports),"issues",sum(len(rows) for f,rows in reports));[print(loc.get("sourcefile"),loc.get("start"),bug.get("type"),bug.get("priority")) for f,rows in reports for bug in rows for loc in [bug.find("SourceLine")] if loc is not None and (loc.get("sourcefile") or "").startswith(("QtSource", "QtPlugin", "QtAdminController", "QtAppController", "QtAppUserController", "QtUserService"))];assert reports'
           ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
       - name: Check 3
         if: ${{ !cancelled() }}

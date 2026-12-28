@@ -117,7 +117,7 @@ public class QtPluginRoutesService {
                     case "disabledData" -> ids(value, DATA);
                     case "strategy" -> require(value.isString() && STRATEGIES.contains(value.asString()));
                     case "hideAggregate", "allowMatch" -> require(value.isBoolean());
-                    case "fallback", "customOrder" -> references(platform, value, key.equals("fallback"));
+                    case "fallback", "customOrder" -> references(platform, value, "fallback".equals(key));
                     case "byPurpose", "byQuality", "dataOrder" -> orders(platform, key, value);
                     default -> throw new QtException("仅允许同步官方插件的公开偏好");
                 }
@@ -136,10 +136,10 @@ public class QtPluginRoutesService {
                     require(PURPOSE.contains(parts[0])
                             && (parts.length == 1 || (parts.length == 2 && QUALITY.contains(parts[1]))));
                 }
-                case "dataOrder" -> require(name.equals("lyric") || name.equals("cover"));
+                case "dataOrder" -> require("lyric".equals(name) || "cover".equals(name));
                 default -> throw new QtException("未知的优先级类型");
             }
-            ids(group.getValue(), key.equals("dataOrder") ? LINES.keySet() : LINES.get(platform));
+            ids(group.getValue(), "dataOrder".equals(key) ? LINES.keySet() : LINES.get(platform));
         }
     }
 
@@ -161,7 +161,7 @@ public class QtPluginRoutesService {
             require(LINES.containsKey(target)
                     && LINES.get(target).contains(row.path("lineId").asString()));
             require(!fallback || !target.equals(platform));
-            require(target.equals(platform) || (!target.equals("bili") && !platform.equals("bili")));
+            require(target.equals(platform) || (!"bili".equals(target) && !"bili".equals(platform)));
             if (row.has("quality")) {
                 require(!fallback
                         && row.size() == 3

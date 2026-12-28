@@ -28,24 +28,14 @@ public class QtSourceRelease {
     /** 平台：HarmonyOS（qt-uniappx 鸿蒙原生包） */
     public static final Long PLATFORM_HARMONY = 1106L;
 
-    /** 全部受支持的平台（与 qt_app_update.platforms 同源） */
-    private static final List<Long> SUPPORTED_PLATFORMS = Arrays.asList(
-            PLATFORM_ANDROID, PLATFORM_IOS, PLATFORM_WINDOWS, PLATFORM_LINUX, PLATFORM_MACOS, PLATFORM_HARMONY);
-
     /** 渠道：正式版 */
     public static final String CHANNEL_STABLE = "stable";
     /** 渠道：测试版 */
     public static final String CHANNEL_BETA = "beta";
 
-    /**
-     * 判断平台是否受支持
-     *
-     * @param platform 平台（1101/1102/1103/1104/1105/1106）
-     * @return 受支持返回 true
-     */
-    public static boolean isSupportedPlatform(Long platform) {
-        return platform != null && SUPPORTED_PLATFORMS.contains(platform);
-    }
+    /** 全部受支持的平台（与 qt_app_update.platforms 同源） */
+    private static final List<Long> SUPPORTED_PLATFORMS = Arrays.asList(
+            PLATFORM_ANDROID, PLATFORM_IOS, PLATFORM_WINDOWS, PLATFORM_LINUX, PLATFORM_MACOS, PLATFORM_HARMONY);
 
     @TableId(type = IdType.INPUT)
     private Long id;
@@ -95,4 +85,14 @@ public class QtSourceRelease {
 
     @TableField(fill = FieldFill.INSERT_UPDATE)
     private LocalDateTime updateTime;
+
+    /**
+     * 判断平台是否受支持
+     *
+     * @param platform 平台（1101/1102/1103/1104/1105/1106）
+     * @return 受支持返回 true
+     */
+    public static boolean isSupportedPlatform(Long platform) {
+        return platform != null && SUPPORTED_PLATFORMS.contains(platform);
+    }
 }

@@ -80,7 +80,8 @@ public class QtPluginCatalog {
         return addresses;
     }
 
-    static byte[] fetch(URI target, Duration budget, BoundedHttpTransport.TargetPolicy policy) throws IOException {
+    static byte[] fetch(URI initial, Duration budget, BoundedHttpTransport.TargetPolicy policy) throws IOException {
+        URI target = initial;
         long deadline = System.nanoTime() + budget.toNanos();
         for (int hop = 0; hop <= 5; hop++) {
             long remaining = deadline - System.nanoTime();
@@ -136,7 +137,7 @@ public class QtPluginCatalog {
         String platform = string(item, "platform", 32);
         require(
                 platform.matches("[a-z][a-z0-9_-]{0,31}")
-                        && id.equals("quietmusic." + platform)
+                        && ("quietmusic." + platform).equals(id)
                         && !Set.of("local", "podcast", "broadcast", "all", "aggregate", "download", "file")
                                 .contains(platform),
                 "非法音乐平台");
@@ -148,12 +149,14 @@ public class QtPluginCatalog {
                 code >= 1000000000L
                         && code <= 999999999999L
                         && number(item, "apiVersion") == 2
-                        && "script".equals(string(item, "format", 12))
-                        && size > 0
+                        && "script".equals(string(item, "format", 12)),
+                "插件版本或格式不兼容");
+        require(
+                size > 0
                         && size <= LIMIT
                         && hash.matches("[a-f0-9]{64}")
                         && url.equals(string(item, "url", 512)),
-                "插件版本、摘要或地址不合法");
+                "插件大小、摘要或地址不合法");
         List<Long> systems = new ArrayList<>();
         require(item.path("systems").isArray(), "缺少支持系统");
         for (JsonNode system : item.path("systems")) {
