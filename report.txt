@@ -1,47 +1,20 @@
-6831157b3a0a0e707a00a641f4f7b514f3259cb5 success 52243435217
+086182730c97b534bb4faada014e9a634bd5f2e0 success 52247399469
 == step-1.log
-
-added 342 packages in 13s
-
-added 29 packages in 1s
-✔ new row confirmation remains reachable after the editor closes without a page reload (181.230113ms)
-✔ new row more-actions menu remains usable after an unrelated editor closes (55.351267ms)
-✔ a select outside a closing editor keeps its options selectable (49.052536ms)
-✔ an input-anchored autocomplete outside an editor remains connected after closing it (34.393726ms)
-✔ nested dialog confirmation portals into its own dialog and works after reopening (100.136199ms)
-✔ drawer selection stays inside the scroll-lock subtree on every open (80.709978ms)
-✔ dialog content continues forwarding object refs and callback-ref cleanup (27.146365ms)
-✔ the real source release page creates, publishes, edits and withdraws without reloading (917.774699ms)
-✔ the real system configuration page can confirm deletion directly after creation (469.633787ms)
-ℹ tests 9
-ℹ suites 0
-ℹ pass 9
-ℹ fail 0
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 3138.090887
-== step-2.log
-
-> astral-front@1.0.0 lint
-> eslint src/
-
-== step-3.log
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.100 s -- in com.astral.plugin.core.PluginIsolationTest
-[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
-[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.187 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.062 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.222 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.068 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
-[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.073 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.004 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.093 s -- in com.astral.qt.service.QtPluginCatalogTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.484 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
-[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.194 s -- in com.astral.qt.service.QtSourceServiceReportTest
-[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.397 s -- in com.astral.qt.service.QtDakaPersistenceTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.265 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.381 s -- in com.astral.plugin.core.PluginIsolationTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.astral.qt.config.QtGlobalExceptionHandlerTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.205 s -- in com.astral.qt.controller.QtAdminControllerUpdateTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.044 s -- in com.astral.qt.controller.QtAppControllerVersionCheckTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.235 s -- in com.astral.qt.controller.QtAdminControllerSafetyTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.079 s -- in com.astral.qt.service.QtAppServiceArtifactOverlayTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.331 s -- in com.astral.qt.service.QtUserConcurrentUpdateTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.astral.qt.service.QtEmailCodeVerifyScriptTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.099 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.477 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.215 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.464 s -- in com.astral.qt.service.QtDakaPersistenceTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.256 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
 [INFO] Tests run: 56, Failures: 0, Errors: 0, Skipped: 0
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.90 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.06 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0
 [INFO] BUILD SUCCESS
-[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 25.90 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 28.06 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
