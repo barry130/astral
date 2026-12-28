@@ -1,54 +1,37 @@
-30c1c4672d60ad2e71833b95d3c78f3df08077eb failure 52251672443
+332cf1104521181840ea1133d1f4e35a3ec60637 failure 52257780054
 == step-1.log
-08:04:10.368 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:11.452 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:11.480 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:11.535 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:11.689 [virtual-2830] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:13.495 [virtual-2831] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:13.536 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:13.565 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:13.616 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:13.766 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
-08:04:14.827 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
-08:04:14.855 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
-08:04:14.907 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=notice_audit_6090413aa73940dda903b17675587a4f,notice_shadow_da60b969e5c848708682571a538aa110 (PostgreSQL 17.12)
-08:04:15.071 [pool-3-thread-2] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.191 [pool-3-thread-1] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.237 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.266 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.316 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.461 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.785 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:16.911 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:17.688 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:17.715 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:17.767 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:18.002 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:19.058 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:19.087 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:19.136 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:19.280 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:19.605 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:19.652 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:20.526 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:20.559 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:20.604 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres (PostgreSQL 17.12)
-08:04:21.354 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
-08:04:27.319 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
-08:04:27.558 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
-08:04:27.700 [main] INFO org.flywaydb.core.FlywayExecutor -- Database: jdbc:postgresql://127.0.0.1:55432/postgres?currentSchema=startup_audit_96fee46ade874085b9444d00fff17473 (PostgreSQL 17.12)
-08:04:32.329 [main] ERROR com.astral.server.interceptor.AuthInterceptor -- 账号状态校验不可用，拒绝本次请求（503，不踢会话）: userId=1001, err=IllegalStateException
-08:04:32.355 [main] ERROR com.astral.server.interceptor.AuthInterceptor -- 账号状态校验不可用，拒绝本次请求（503，不踢会话）: userId=1001, err=IllegalStateException
-[ERROR] Failures: 
-[ERROR]   JobCapacityAcceptanceTest.twoNodesWithDistinctPidsExecuteBothKinds:177 both HTTP and browser executions must finish inside the bootstrap window ==> expected: <true> but was: <false>
-[ERROR] Tests run: 87, Failures: 1, Errors: 0, Skipped: 0
-[ERROR] astral-server ...................................... FAILURE [04:53 min]
-[ERROR] BUILD FAILURE
-[ERROR] Failed to execute goal org.apache.maven.plugins:maven-surefire-plugin:3.5.6:test (default-test) on project astral-server: There are test failures.
-[ERROR] 
-[ERROR] See /home/runner/work/astral/astral/astral-server/target/surefire-reports for the individual test results.
-[ERROR] See dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[INFO] Tests run: 41, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 32, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 211, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 144, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 20, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.astral.qt.service.QtPluginCatalogTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.224 s -- in com.astral.qt.service.QtPluginCatalogHttpTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.199 s -- in com.astral.qt.service.QtSourceServiceReportTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.165 s -- in com.astral.qt.service.QtSourceServiceAdmissionTest
+[INFO] Tests run: 972, Failures: 0, Errors: 0, Skipped: 8
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.93 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+[INFO] Tests run: 87, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 18.93 s -- in com.astral.server.acceptance.AdminHttpAcceptanceTest
+== step-2.log
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::staticFieldBase has been called by com.diffplug.spotless.java.ModuleHelper (file:/home/runner/.m2/repository/com/diffplug/spotless/spotless-lib/3.1.0/spotless-lib-3.1.0.jar)
+WARNING: Please consider reporting this to the maintainers of class com.diffplug.spotless.java.ModuleHelper
+WARNING: sun.misc.Unsafe::staticFieldBase will be removed in a future release
+[ERROR]          ····@BeforeAll
+[ERROR]          ····static·void·initTableInfo()·{
+[ERROR]          ········TableInfoHelper.initTableInfo(
+[ERROR]         -················new·MapperBuilderAssistant(new·MybatisConfiguration(),·"ai-mcp-header-test"),
+[ERROR]         -················AiMcpServerEntity.class);
+[ERROR]         +················new·MapperBuilderAssistant(new·MybatisConfiguration(),·"ai-mcp-header-test"),·AiMcpServerEntity.class);
+[ERROR]          ····}
+[ERROR]          
+[ERROR]          ····private·static·AiProperties·properties(String·kek)·{
+[ERROR] Run 'mvn spotless:apply' to fix these violations.
 [ERROR] -> [Help 1]
 [ERROR] 
 [ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
@@ -57,16 +40,16 @@
 [ERROR] For more information about the errors and possible solutions, please read the following articles:
 [ERROR] 
 [ERROR] After correcting the problems, you can resume the build with the command
-[ERROR]   mvn <args> -rf :astral-server
+[ERROR]   mvn <args> -rf :astral-plugin
 == step-3.log
 
-added 342 packages in 15s
+added 342 packages in 13s
 
-added 29 packages in 2s
-✔ unavailable storage still follows the system until a user makes an explicit choice (14.464093ms)
-✔ preferences synchronize across tabs and removing them restores system following (9.937724ms)
-✔ the last unsubscribe removes shared native media and storage listeners (9.014374ms)
-✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (199.194524ms)
+added 29 packages in 1s
+✔ unavailable storage still follows the system until a user makes an explicit choice (6.978164ms)
+✔ preferences synchronize across tabs and removing them restores system following (5.54464ms)
+✔ the last unsubscribe removes shared native media and storage listeners (4.283547ms)
+✔ server-rendered theme consumers use a stable hydration snapshot, not browser preferences (110.936125ms)
 ℹ tests 282
 ℹ suites 0
 ℹ pass 282
@@ -74,7 +57,7 @@ added 29 packages in 2s
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 95845.165477
+ℹ duration_ms 58555.937853
 == step-4.log
 
 > astral-front@1.0.0 lint
@@ -91,22 +74,22 @@ All matched files use Prettier code style!
 > next build
 
 ▲ Next.js 16.5.0 (Turbopack)
-✓ Running next.config.js took 18ms
+✓ Running next.config.js took 10ms
 Warning: Custom Cache-Control headers detected for the following routes:
   - /_next/static/:path*
 
 Setting a custom Cache-Control header can break Next.js development behavior.
 
   Creating an optimized production build ...
-✓ Compiled successfully in 8.5s
+✓ Compiled successfully in 5.2s
   Running TypeScript ...
-  Finished TypeScript in 11.7s ...
+  Finished TypeScript in 7.1s ...
   Collecting page data using 3 workers ...
   Generating static pages using 3 workers (0/50) ...
   Generating static pages using 3 workers (12/50) 
   Generating static pages using 3 workers (24/50) 
   Generating static pages using 3 workers (37/50) 
-✓ Generating static pages using 3 workers (50/50) in 814ms
+✓ Generating static pages using 3 workers (50/50) in 507ms
   Finalizing page optimization ...
 
 Route (app)
