@@ -73,6 +73,18 @@ function assertOk(res: { code: number; msg?: string }) {
   if (res.code !== 200) throw new Error(res.msg || '操作失败');
 }
 
+async function encodeOfficialPlugin(file: File) {
+  if (!/\.qtplugin$/i.test(file.name) || !file.size || file.size > 4 * 1024 * 1024) {
+    throw new Error('请选择不超过 4 MiB 的官方 .qtplugin 文件');
+  }
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  }
+  return btoa(binary);
+}
+
 export default function SourceReleasesTab() {
   const canEdit = usePerm()(QT_PERMISSIONS.admin);
   const [dict, setDict] = useState<Record<string, DictOption[]>>({});
@@ -88,6 +100,10 @@ export default function SourceReleasesTab() {
   const [tag, setTag] = useState('');
   const [entries, setEntries] = useState<QtPluginEntry[]>([]);
   const [previewing, setPreviewing] = useState(false);
+  const [previewError, setPreviewError] = useState('');
+  const localFile = useRef('');
+  const filePicker = useRef<HTMLInputElement>(null);
+  const validTag = /^plugins-\d{10,12}$/.test(tag.trim());
   const [selected, setSelected] = useState<QtPluginEntry>();
   const [versions, setVersions] = useState<QtUpdate[]>([]);
   const [stats, setStats] = useState<QtSourceStatRow[] | null>(null);
@@ -153,20 +169,27 @@ export default function SourceReleasesTab() {
     };
   }, []);
 
-  function closeEditor() {
+  function resetPreview() {
     previewSeq.current++;
+    localFile.current = '';
+    setPreviewError('');
+    setSelected(undefined);
+    setEntries([]);
+    setPreviewing(false);
+  }
+
+  function closeEditor() {
+    resetPreview();
     dialogSeq.current++;
     setEditor(null);
     setRevoking(undefined);
-    setPreviewing(false);
   }
 
   function openEditor(row?: QtSourceRelease) {
     const request = ++dialogSeq.current;
-    previewSeq.current++;
+    resetPreview();
     setTag('');
     setVersions([]);
-    setEntries([]);
     setSelected(row?.plugin);
     setEditor(row ?? 'new');
     setScope(
@@ -190,18 +213,36 @@ export default function SourceReleasesTab() {
       });
   }
 
-  async function preview() {
-    const request = ++previewSeq.current;
+  function selectEntry(entry: QtPluginEntry) {
+    setSelected(entry);
+    setScope((prev) => ({ ...prev, platforms: entry.systems, appVersionCodes: {} }));
+  }
+
+  async function preview(file?: File) {
+    resetPreview();
+    const request = previewSeq.current;
     setPreviewing(true);
-    setEntries([]);
-    setSelected(undefined);
     try {
-      const res = await sourceReleaseApi.catalog(tag.trim());
-      if (request !== previewSeq.current) return;
-      assertOk(res);
-      setEntries(res.data);
+      if (file) {
+        const data = await encodeOfficialPlugin(file);
+        if (request !== previewSeq.current) return;
+        const res = await sourceReleaseApi.local(data);
+        if (request !== previewSeq.current) return;
+        assertOk(res);
+        localFile.current = data;
+        setEntries([res.data]);
+        selectEntry(res.data);
+      } else {
+        const res = await sourceReleaseApi.catalog(tag.trim());
+        if (request !== previewSeq.current) return;
+        assertOk(res);
+        if (!res.data?.length) throw new Error('该发行目录中没有插件');
+        setEntries(res.data);
+      }
     } catch (error) {
-      if (request === previewSeq.current) message.error(getErrorMessage(error, '读取官方目录失败'));
+      if (request === previewSeq.current) {
+        setPreviewError(getErrorMessage(error, file ? '官方插件验签失败' : '读取官方目录失败'));
+      }
     } finally {
       if (request === previewSeq.current) setPreviewing(false);
     }
@@ -238,7 +279,7 @@ export default function SourceReleasesTab() {
         () =>
           sourceReleaseApi.create({
             ...data,
-            catalogTag: tag.trim(),
+            ...(localFile.current ? { localFile: localFile.current } : { catalogTag: tag.trim() }),
             pluginId: selected.id,
             sha256: selected.sha256,
           }),
@@ -472,21 +513,49 @@ export default function SourceReleasesTab() {
                   value={tag}
                   disabled={saving}
                   onChange={(e) => {
-                    previewSeq.current++;
+                    resetPreview();
                     setTag(e.target.value);
-                    setPreviewing(false);
-                    setSelected(undefined);
-                    setEntries([]);
                   }}
                 />
                 <Button
-                  onClick={preview}
+                  onClick={() => preview()}
                   loading={previewing}
-                  disabled={saving || !/^plugins-\d{10,12}$/.test(tag.trim())}
+                  disabled={saving || !validTag}
                 >
                   读取目录
                 </Button>
               </Space>
+              {previewError && (
+                <div role="alert" className="text-destructive text-sm">
+                  {previewError}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <input
+                  ref={filePicker}
+                  type="file"
+                  hidden
+                  accept=".qtplugin"
+                  aria-label="选择官方插件文件"
+                  disabled={saving}
+                  onChange={(event) => {
+                    const file = event.currentTarget.files?.[0];
+                    event.currentTarget.value = '';
+                    if (file) void preview(file);
+                  }}
+                />
+                <Button disabled={saving} onClick={() => filePicker.current?.click()}>
+                  从文件导入
+                </Button>
+                <a
+                  href={`https://cnb.cool/canace/qt-sources-sdk/-/releases${validTag ? '/tag/' + tag.trim() : ''}`}
+                  rel="noreferrer"
+                  target="_blank"
+                  className="underline"
+                >
+                  下载官方 .qtplugin 文件
+                </a>
+              </div>
               {entries.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {entries.map((entry) => (
@@ -495,14 +564,7 @@ export default function SourceReleasesTab() {
                       type={selected?.id === entry.id ? 'primary' : 'default'}
                       disabled={saving}
                       onClick={() => {
-                        if (selected?.id !== entry.id) {
-                          setSelected(entry);
-                          setScope((prev) => ({
-                            ...prev,
-                            platforms: entry.systems,
-                            appVersionCodes: {},
-                          }));
-                        }
+                        if (selected?.id !== entry.id) selectEntry(entry);
                       }}
                     >
                       {entry.name} · {entry.versionName}
