@@ -1,0 +1,17 @@
+2572069fab4c07435c729eff0ee5f245afbfab10 failure 52250937236
+== step-1.log
+[ERROR] Tests run: 3, Failures: 0, Errors: 2, Skipped: 0, Time elapsed: 1.735 s <<< FAILURE! -- in com.astral.ai.service.AiMcpServerServiceHeadersTest
+com.baomidou.mybatisplus.core.exceptions.MybatisPlusException: can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+com.baomidou.mybatisplus.core.exceptions.MybatisPlusException: can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+[ERROR]   AiMcpServerServiceHeadersTest.updatePreservesMaskedSensitiveHeadersAndReEncryptsLegacyPlaintext:90 » MybatisPlus can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+[ERROR]   AiMcpServerServiceHeadersTest.updateWithoutHeadersPayloadKeepsStoredRowUntouched:118 » MybatisPlus can not find lambda cache for this entity [com.astral.ai.entity.AiMcpServerEntity]
+[ERROR] Tests run: 3, Failures: 0, Errors: 2, Skipped: 0
+[ERROR] BUILD FAILURE
+== step-2.log
+Total style 804
+DataScopeResolver.java 1 {('warning', 'NPathComplexityCheck'): 1}
+MusicToolProvider.java 3 {('warning', 'NPathComplexityCheck'): 1, ('warning', 'MethodNameCheck'): 2}
+QtSourceRelease.java 17 {('warning', 'DeclarationOrderCheck'): 17}
+QtAdminController.java 1 {('warning', 'NPathComplexityCheck'): 1}
+QtUserService.java 10 {('warning', 'DeclarationOrderCheck'): 8, ('warning', 'ParameterAssignmentCheck'): 2}
+QtSourceService.java 8 {('warning', 'DeclarationOrderCheck'): 3, ('warning', 'NPathComplexityCheck'): 4, ('warning', 'CyclomaticComplexityCheck'): 1}
