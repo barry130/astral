@@ -1,121 +1,93 @@
-name: Validate plugins
+name: Check the published CNB catalog images
 on:
   push:
-    branches: [ci/plugins-next-dns-full-20261228]
+    branches: [ci/plugins-next-cnb-images-20261229]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  validate:
-    services:
-      db:
-        image: postgres:17
-        env:
-          POSTGRES_USER: astral_audit
-          POSTGRES_DB: postgres
-          POSTGRES_HOST_AUTH_METHOD: trust
-        ports: ['127.0.0.1:55432:5432']
-        options: --health-cmd="pg_isready -U astral_audit -d postgres" --health-interval=5s --health-timeout=4s --health-retries=10
-      redis:
-        image: redis:8-alpine
-        ports: ['127.0.0.1:56379:6379']
-        options: --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=4s --health-retries=10
+  release:
     runs-on: ubuntu-24.04
-    timeout-minutes: 48
+    timeout-minutes: 16
     env:
-      QT_SKIP_SIGN: '1'
-      QT_NET_TESTS: '0'
-      NO_COLOR: '1'
+      OLD: docker.cnb.cool/canace/astral/astral-backend@sha256:cb110ff5e2df27276885f884b6b4acb7b216e1874e58fdb91a8271931fe29467
+      FIX: docker.cnb.cool/canace/astral/astral-backend@sha256:b72a80beeb0547cb75f88ebe38e4625c44d98d329f74637aa5dd5f84c4476afa
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
-        with:
-          distribution: temurin
-          java-version: '25'
-          cache: maven
-      - name: Check 1
-        if: ${{ !cancelled() }}
+      - name: Prepare the read-only catalog probe
         shell: bash
-        run: |
-          set -o pipefail
-          (
-            set -e
-            chrome=$(command -v google-chrome)
-            test -x "$chrome"
-            xvfb-run -a mvn -B -ntp "-Daudit.chrome.executable=$chrome" -Daudit.postgres.port=55432 -Daudit.redis.port=56379 install > "$RUNNER_TEMP/acceptance.log" 2>&1 || {
-              grep -E '^\[ERROR\]|Caused by:|AssertionFailedError|Flyway|Exception|FAILURE|QtSource|QtPlugin' "$RUNNER_TEMP/acceptance.log" | grep -viE 'password|credential|secret|key=|cookie|satoken|authorization|bearer|token=|\.local\.' | tail -65
-              exit 1
-            }
-            grep -E 'Tests run:|BUILD SUCCESS|Generated Entity: QtSource' "$RUNNER_TEMP/acceptance.log" | grep -E 'Tests run: [0-9]+, Failures: [0-9]+, Errors: [0-9]+, Skipped: [0-9]+$|AdminHttpAcceptanceTest|QtPlugin|QtSource|BUILD SUCCESS|Generated Entity: QtSource'
-            grep -E 'Tests run: [1-9][0-9]*, Failures: 0, Errors: 0, Skipped: 0, .*AdminHttpAcceptanceTest' "$RUNNER_TEMP/acceptance.log"
-          ) 2>&1 | tee "$RUNNER_TEMP/step-1.log"
-      - name: Check 2
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -o pipefail
-          (
-            set -e
-            mvn -B -ntp spotless:check | tail -90
-            mvn -B -ntp checkstyle:checkstyle-aggregate > "$RUNNER_TEMP/style.log" 2>&1 || { tail -12 "$RUNNER_TEMP/style.log"; exit 1; }
-            python -c 'import xml.etree.ElementTree as et,os,collections; t=et.parse("target/checkstyle-result.xml");print("Total style",len(t.findall(".//error")));[print(os.path.basename(x.get("name")),len(x),dict(collections.Counter((e.get("severity"),e.get("source").split(".")[-1]) for e in x))) for x in t.findall(".//file") if len(x) and os.path.basename(x.get("name")) in ["AiMcpServerServiceHeadersTest.java","QtSourceRelease.java","QtSourceReport.java","QtSourceReleaseMapper.java","QtPluginEntry.java","QtSourceManifestVo.java","QtSourceReportDto.java","QtSourceReleaseCreateDto.java","QtSourceReleaseVo.java","QtPluginCatalog.java","QtSourceService.java","QtAppController.java","QtAdminController.java","PluginIsolationTest.java","QtPlugin.java","QtSourceServiceAdmissionTest.java","QtSourceServiceReportTest.java","QtPluginCatalogTest.java","QtPluginCatalogHttpTest.java","QtPluginDns.java","QtPluginDnsTest.java","page.tsx","perm.ts","NoticeManagement.tsx","MusicToolProvider.java","DataScopeResolver.java","qt.ts","SourceReleasesTab.tsx","AdminHttpAcceptanceTest.java","QtPluginRoutesMapper.java","QtPluginRoutesService.java","QtAppUserController.java","QtUserService.java"]]'
-            mvn -B -ntp spotbugs:spotbugs | tail -18
-            python -c 'import collections, glob, xml.etree.ElementTree as et; reports=[(f,et.parse(f).findall(".//BugInstance")) for f in glob.glob("**/spotbugsXml.xml", recursive=True)];print("SpotBugs reports",len(reports),"issues",sum(len(rows) for f,rows in reports));[print(loc.get("sourcefile"),loc.get("start"),bug.get("type"),bug.get("priority")) for f,rows in reports for bug in rows for loc in [bug.find("SourceLine")] if loc is not None and (loc.get("sourcefile") or "").startswith(("QtSource", "QtPlugin", "QtAdminController", "QtAppController", "QtAppUserController", "QtUserService"))];assert reports'
-          ) 2>&1 | tee "$RUNNER_TEMP/step-2.log"
-      - name: Check 3
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -o pipefail
-          (
-            set -e
-            cd astral-front
-            npm ci --no-audit --no-fund
-            npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/qa-dom" jsdom@31.3.0
-            export FRONT_TEST_JSDOM_PATH="$RUNNER_TEMP/qa-dom/node_modules/jsdom"
-            node --test --test-concurrency=1 tests/*.test.cjs > "$RUNNER_TEMP/ui.log" 2>&1 || { grep -E 'not ok|^✖|Error:|^ℹ|^  error' "$RUNNER_TEMP/ui.log" | tail -55; exit 1; }
-            tail -12 "$RUNNER_TEMP/ui.log"
-          ) 2>&1 | tee "$RUNNER_TEMP/step-3.log"
-      - name: Check 4
-        if: ${{ !cancelled() }}
-        shell: bash
-        run: |
-          set -o pipefail
-          (
-            set -e
-            cd astral-front
-            npm run lint
-            npm run format:check
-            npx --no-install tsc --noEmit
-            NEXT_TELEMETRY_DISABLED=1 npm run build
-          ) 2>&1 | tee "$RUNNER_TEMP/step-4.log"
-      - name: Send validation summary
-        if: always()
-        shell: bash
-        env:
-          QA_RESULT: ${{ job.status }}
         run: |
           set -eu
-          echo "$GITHUB_SHA $QA_RESULT $GITHUB_RUN_ID" > "$RUNNER_TEMP/report.txt"
-          for step in "$RUNNER_TEMP"/step-*.log; do
-            if [ -f "$step" ]; then
-              echo "== $(basename "$step")" >> "$RUNNER_TEMP/report.txt"
-              sed -E 's/\x1b\[[0-9;]*m//g' "$step" | grep -viE '(^|[^a-z])(cookie|token|privatekey|authorization|secret|signing.key|bearer)[ :=]|https?://' | cut -c1-260 | tail -150 >> "$RUNNER_TEMP/report.txt" || true
-            fi
-          done
-          export GIT_INDEX_FILE="$RUNNER_TEMP/results.index"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git read-tree --empty
-          git update-index --add --cacheinfo 100644,"$(git hash-object -w "$RUNNER_TEMP/report.txt")",report.txt
-          ref=refs/heads/ci/results-plugins-next-dns-full-20261228
-          parent=()
-          if git ls-remote --exit-code origin "$ref" >/dev/null; then
-            git fetch --no-tags origin "$ref"
-            parent=(-p FETCH_HEAD)
-          fi
-          report=$(git commit-tree "$(git write-tree)" "${parent[@]}" -m "ci: results for $GITHUB_SHA")
-          git push origin "$report:$ref"
+          mkdir probe
+          cat > probe/CheckCnb.java <<'JAVA'
+          import java.lang.reflect.InvocationTargetException;
+          import java.util.List;
+          public class CheckCnb {
+              public static void main(String[] args) throws Exception {
+                  var loader = Thread.currentThread().getContextClassLoader();
+                  var mapper = loader.loadClass("tools.jackson.databind.ObjectMapper");
+                  var type = loader.loadClass("com.astral.qt.service.QtPluginCatalog");
+                  var catalog = type.getConstructor(mapper).newInstance(mapper.getConstructor().newInstance());
+                  var tag = "plugins-2026122801";
+                  List<?> rows;
+                  try {
+                      rows = (List<?>) type.getMethod("list", String.class).invoke(catalog, tag);
+                  } catch (InvocationTargetException failure) {
+                      var reason = failure.getCause().getMessage();
+                      if (!args[0].equals("expected-error") || !reason.contains("CNB 发行站域名解析失败或地址不符合网络策略")) throw failure;
+                      System.out.println("Reproduced the original cnb.cool error");
+                      return;
+                  }
+                  if (args[0].equals("expected-error") || rows.size() != 8) throw new AssertionError();
+                  var verify = type.getMethod("verified", String.class, String.class, String.class);
+                  int checked = 0;
+                  for (var row: rows) {
+                      var entry = row.getClass();
+                      var url = entry.getMethod("url").invoke(row).toString();
+                      var id = entry.getMethod("id").invoke(row);
+                      var digest = entry.getMethod("sha256").invoke(row);
+                      if (!url.equals("https://cnb.cool/canace/qt-sources-sdk/-/releases/download/"+tag+"/"+id+".qtplugin")) throw new AssertionError();
+                      if (args[0].equals("all") || checked == 0) {
+                          if (!row.equals(verify.invoke(catalog, tag, id, digest))) throw new AssertionError(id);
+                          checked++;
+                      }
+                  }
+                  System.out.println("CNB URLs=" + rows.size() + " signed plugins verified=" + checked);
+              }
+          }
+          JAVA
+          javac --release 17 -encoding UTF-8 -d probe probe/CheckCnb.java
+          echo '127.0.0.1 localhost' > probe/empty
+          cp probe/empty probe/reserved
+          echo '198.18.0.12 cnb.cool' >> probe/reserved
+          echo '198.18.0.13 asset.cnb.cool' >> probe/reserved
+          cp probe/reserved probe/mixed
+          echo '114.117.137.126 cnb.cool' >> probe/mixed
+          cat > check.sh <<'SH'
+          set -eu
+          mode=$1
+          expected=$2
+          fixture=$3
+          image=$FIX
+          if [ "$mode" = old ]; then image=$OLD; fi
+          flags=()
+          if [ "$fixture" != system ]; then flags+=("-Djdk.net.hosts.file=/qa/$fixture"); fi
+          docker run --rm -v "$PWD/probe:/qa:ro" --entrypoint java "$image" "${flags[@]}" -Dloader.path=/qa/ -Dloader.main=CheckCnb -cp /app/app.jar org.springframework.boot.loader.launch.PropertiesLauncher "$expected"
+          SH
+      - name: Pull both published backend images by digest
+        run: |
+          docker pull -q "$OLD"
+          docker pull -q "$FIX"
+      - name: Original image reads the catalog under normal DNS
+        run: bash check.sh old one system
+      - name: Original image reproduces the first-hop error for missing, reserved and mixed answers
+        run: |
+          bash check.sh old expected-error empty
+          bash check.sh old expected-error reserved
+          bash check.sh old expected-error mixed
+      - name: Updated image verifies eight live CNB URLs and signatures
+        run: bash check.sh fixed all system
+      - name: Updated image recovers from missing DNS records
+        run: bash check.sh fixed one empty
+      - name: Updated image recovers from reserved addresses
+        run: bash check.sh fixed one reserved
+      - name: Updated image discards a mixed response and recovers
+        run: bash check.sh fixed one mixed
