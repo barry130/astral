@@ -9,6 +9,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 28
     services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: astral_audit
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - '127.0.0.1:15329:5432'
+        options: --health-cmd "pg_isready -U astral_audit -d postgres" --health-interval 3s --health-timeout 4s --health-retries 18
       redis:
         image: redis:8-alpine
         ports:
@@ -17,12 +26,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Start isolated PostgreSQL on loopback
+      - name: Check isolated database on loopback
         run: |
-          set -eu
-          export PATH="$(pg_config --bindir):$PATH"
-          initdb --auth=trust --username=astral_audit -D "$RUNNER_TEMP/plugins-pg" --locale=C --encoding=UTF8
-          pg_ctl start -D "$RUNNER_TEMP/plugins-pg" -w -l "$RUNNER_TEMP/pg.log" -o '-p 15329 -h 127.0.0.1'
+          psql -w -U astral_audit -h 127.0.0.1 -p 15329 -d postgres -c "SELECT current_user" || {
+            echo "::error::isolated PostgreSQL unavailable"
+            exit 1
+          }
       - name: Run HTTP and service checks
         shell: bash
         run: |
@@ -36,6 +45,7 @@ jobs:
             '-Dtest=QtPlugin*Test,QtSource*Test,PluginIsolationTest,RateLimitAnnotationTest,AdminHttpAcceptanceTest#cookieLoginRestoresSessionAndLogoutRevokesIt+musicPluginsDeliverIndependentCatalogsReportAndWithdrawThroughHttp+routeSettingsRejectPrivateFieldsAndRaceTwoDevicesUnderTheSameAccount' \
             -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=15329 -Daudit.redis.port=16389 \
             > "$RUNNER_TEMP/verify.log" 2>&1; then
+            grep -E '^\[(ERROR|FATAL)\]' "$RUNNER_TEMP/verify.log" | head -n 7 | cut -c1-264 | sed 's/^/::error::/' || true
             grep -E '^\[ERROR\] (Tests run:|[a-zA-Z.]+Test[. ]|/home/runner/|Failed to execute|Could not resolve)|^org.opentest4j.AssertionFailedError:' "$RUNNER_TEMP/verify.log" | head -n 12 | cut -c1-235 | sed 's/^/::error::/' || true
             grep -hE '^Caused by: [a-zA-Z.]+|^\[ERROR\] (Non-resolvable|COMPILATION)' "$RUNNER_TEMP/verify.log" astral-server/target/http-acceptance-*/application.log 2>/dev/null | tail -8 | cut -c1-156 | sed 's/^/::error::/' || true
             exit 1
@@ -43,9 +53,3 @@ jobs:
           grep -E '^\[INFO\] Tests run: |^\[INFO\] BUILD SUCCESS' "$RUNNER_TEMP/verify.log" >> "$GITHUB_STEP_SUMMARY"
           grep -E 'Tests run: 3, Failures: 0, Errors: 0, Skipped: 0.*AdminHttpAcceptanceTest' "$RUNNER_TEMP/verify.log"
           echo "::notice::3 HTTP scenarios passed with PostgreSQL, Redis and the packaged application classpath."
-      - name: Stop isolated PostgreSQL
-        if: always()
-        run: |
-          if [ -f "$RUNNER_TEMP/plugins-pg/postmaster.pid" ]; then
-            "$(pg_config --bindir)/pg_ctl" stop -D "$RUNNER_TEMP/plugins-pg" -m fast
-          fi
