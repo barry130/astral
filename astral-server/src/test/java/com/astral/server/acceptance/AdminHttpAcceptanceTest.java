@@ -292,6 +292,32 @@ class AdminHttpAcceptanceTest {
         assertEquals(2, catalog.path("plugins").size());
         assertTrue(catalog.path("plugins").get(0).path("versionCode").isIntegralNumber());
         assertTrue(catalog.path("plugins").get(0).path("systems").get(0).isIntegralNumber());
+        var capable = request("GET", path + "&grantVersion=1", null, Map.of());
+        assertReply(capable, 200, 200);
+        assertEquals(catalog, capable.body().path("data"));
+        assertFalse(catalog.path("plugins").get(0).hasNonNull("grantVersion"));
+        // Legacy signed files remain installable, but are never eligible for a device grant.
+        var generator = java.security.KeyPairGenerator.getInstance("EC");
+        generator.initialize(new java.security.spec.ECGenParameterSpec("secp256r1"));
+        byte[] encoded = generator.generateKeyPair().getPublic().getEncoded();
+        var grantRequest = Map.of(
+                "pluginId",
+                key,
+                "platform",
+                1103,
+                "appVersionCode",
+                312,
+                "sourceVersionCode",
+                version,
+                "sha256",
+                "a".repeat(64),
+                "hostApiVersion",
+                2,
+                "publicKey",
+                Base64.getEncoder().encodeToString(Arrays.copyOfRange(encoded, encoded.length - 65, encoded.length)));
+        var denied = request("POST", "/api/v1/app/source/authorize", grantRequest, Map.of());
+        assertReply(denied, 200, 300);
+        assertTrue(denied.body().path("msg").asText().contains("当前不可授权"));
         assertEquals(
                 1,
                 readData(root + "?platform=1103&pluginId=" + key, admin)

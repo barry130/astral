@@ -2,9 +2,11 @@ package com.astral.qt.service;
 
 import com.astral.auth.security.DataScopeResolver;
 import com.astral.qt.common.QtException;
+import com.astral.qt.dto.QtPluginGrantDto;
 import com.astral.qt.dto.QtSourceReleaseCreateDto;
 import com.astral.qt.dto.QtSourceReportDto;
 import com.astral.qt.dto.vo.QtPluginEntry;
+import com.astral.qt.dto.vo.QtPluginGrantVo;
 import com.astral.qt.dto.vo.QtSourceManifestVo;
 import com.astral.qt.dto.vo.QtSourceReleaseVo;
 import com.astral.qt.entity.QtSourceRelease;
@@ -53,7 +55,35 @@ public class QtSourceService {
     }
 
     public QtSourceManifestVo buildManifest(
-            Long platform, Long appVersionCode, Long hostApiVersion, Set<String> visibleChannels) {
+            Long platform,
+            Long appVersionCode,
+            Long hostApiVersion,
+            Set<String> visibleChannels,
+            boolean grantCapable) {
+        return resolve(platform, appVersionCode, hostApiVersion, visibleChannels, grantCapable, false);
+    }
+
+    public QtPluginGrantVo authorize(QtPluginGrantDto request, Set<String> visibleChannels) {
+        validate(request);
+        var manifest = resolve(
+                request.platform(), request.appVersionCode(), request.hostApiVersion(), visibleChannels, true, true);
+        var entry = manifest.plugins().stream()
+                .filter(row -> row.id().equals(request.pluginId())
+                        && row.versionCode() == request.sourceVersionCode()
+                        && row.sha256().equals(request.sha256())
+                        && row.envelope() != null)
+                .findFirst()
+                .orElseThrow(() -> new QtException("此插件当前不可授权，请刷新官方目录"));
+        return catalog.authorize(entry, request.publicKey());
+    }
+
+    private QtSourceManifestVo resolve(
+            Long platform,
+            Long appVersionCode,
+            Long hostApiVersion,
+            Set<String> visibleChannels,
+            boolean grantCapable,
+            boolean forAuthorization) {
         if (!QtSourceRelease.isSupportedPlatform(platform)
                 || !Long.valueOf(2L).equals(hostApiVersion)
                 || visibleChannels == null
@@ -66,18 +96,19 @@ public class QtSourceService {
                 .orderByDesc(QtSourceRelease::getSourceVersionCode, QtSourceRelease::getChannel));
         Map<String, List<QtSourceRelease>> groups = new TreeMap<>();
         for (var row : rows) {
-            if (!Long.valueOf(2).equals(row.getHostApiVersion())
+            if (!published(row)
+                    || !Long.valueOf(2).equals(row.getHostApiVersion())
                     || row.getPluginId() == null
                     || !DataScopeResolver.visible(visibleChannels, row.getChannel(), QtSourceRelease.CHANNEL_STABLE))
                 continue;
             try {
                 if (!platforms(row).contains(platform)) continue;
                 List<Long> allowed = codes(row).get(String.valueOf(platform));
-                // Harmony can omit appVersionCode. Keep that client contract.
-                if (appVersionCode != null
+                // Old hosts can omit the app version. A grant-capable host must match any configured allowlist.
+                if ((grantCapable || appVersionCode != null)
                         && allowed != null
                         && !allowed.isEmpty()
-                        && !allowed.contains(appVersionCode)) continue;
+                        && (appVersionCode == null || !allowed.contains(appVersionCode))) continue;
                 groups.computeIfAbsent(row.getPluginId(), key -> new ArrayList<>())
                         .add(row);
             } catch (RuntimeException invalid) {
@@ -100,7 +131,9 @@ public class QtSourceService {
                         || (rollback != null && row.getSourceVersionCode() > rollback)) continue;
                 try {
                     QtPluginEntry entry = entry(row);
-                    plugins.add(entry.forDevices(platforms(row), row.getNotes(), revoked));
+                    // Keep older hosts on the last compatible release instead of prompting for an issuer key.
+                    if (entry.envelope() != null && !grantCapable) continue;
+                    plugins.add(forAuthorization ? entry : entry.forDevices(platforms(row), row.getNotes(), revoked));
                     break;
                 } catch (RuntimeException invalid) {
                     log.warn("跳过无效的插件版本 id={}", row.getId());
@@ -164,7 +197,7 @@ public class QtSourceService {
     }
 
     public List<QtPluginEntry> preview(String tag) {
-        return catalog.list(tag);
+        return catalog.list(tag).stream().map(QtPluginEntry::publicEntry).toList();
     }
 
     public QtPluginEntry previewLocal(String content) {
@@ -245,6 +278,7 @@ public class QtSourceService {
             if (bad(row)) throw new QtException("撤销的版本不能再次发布");
             if (published(row)) return null;
             var entry = entry(row);
+            catalog.checkRecipient(entry);
             unique(entry, row.getChannel(), id);
             var change = patch(id).set(QtSourceRelease::getIsPublished, 1);
             if (row.getPublishedAt() == null) change.set(QtSourceRelease::getPublishedAt, LocalDateTime.now());
@@ -437,7 +471,7 @@ public class QtSourceService {
         vo.setAppVersionCodes(codes(entity));
         vo.setChannel(entity.getChannel());
         vo.setNotes(entity.getNotes());
-        vo.setPlugin(entry(entity));
+        vo.setPlugin(entry(entity).publicEntry());
         vo.setRollbackTo(entity.getRollbackTo());
         vo.setBad(bad(entity));
         vo.setPublished(published(entity));

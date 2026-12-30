@@ -1,8 +1,10 @@
 package com.astral.qt.service;
 
+import com.astral.auth.security.RsaKeyManager;
 import com.astral.common.http.BoundedHttpTransport;
 import com.astral.qt.common.QtException;
 import com.astral.qt.dto.vo.QtPluginEntry;
+import com.astral.qt.dto.vo.QtPluginGrantVo;
 import com.astral.qt.entity.QtSourceRelease;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -16,12 +18,16 @@ import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -33,11 +39,14 @@ public class QtPluginCatalog {
     static final String BASE = "https://cnb.cool/canace/qt-sources-sdk/-/releases/download/";
     private static final String HEADER = "/*__QT_PLUGIN__";
     private static final String SIGN = "/*__QT_SIGN__";
+    private static final String ENCRYPTED = "QTENC1";
+    private static final String RECEIPT_DOMAIN = "QuietMusic/official/receipt/v1\n";
     private static final String PUBLIC_KEY = "mOti+JoaX2Tn6VaP91E+TaYrth4oGaUqASv9Ot4NDcE=";
     private static final int LIMIT = 4 * 1024 * 1024;
     private final ObjectMapper mapper;
     private final PublicKey signer;
     private final Download download;
+    private final RsaKeyManager keys;
 
     @FunctionalInterface
     interface Download {
@@ -45,11 +54,16 @@ public class QtPluginCatalog {
     }
 
     @Autowired
-    public QtPluginCatalog(ObjectMapper mapper) throws GeneralSecurityException {
-        this(mapper, publicKey(), uri -> fetch(uri, Duration.ofSeconds(15), new QtPluginDns(mapper)::resolve));
+    public QtPluginCatalog(ObjectMapper mapper, RsaKeyManager keys) throws GeneralSecurityException {
+        this(mapper, publicKey(), uri -> fetch(uri, Duration.ofSeconds(15), new QtPluginDns(mapper)::resolve), keys);
     }
 
     QtPluginCatalog(ObjectMapper mapper, PublicKey signer, Download download) {
+        this(mapper, signer, download, null);
+    }
+
+    QtPluginCatalog(ObjectMapper mapper, PublicKey signer, Download download, RsaKeyManager keys) {
+        this.keys = keys;
         this.mapper = mapper;
         this.signer = signer;
         this.download = download;
@@ -151,11 +165,57 @@ public class QtPluginCatalog {
         List<QtPluginEntry> entries = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         for (JsonNode item : plugins) {
+            if (item.has("seal")
+                    || item.has("proof")
+                    || item.has("receipt")
+                    || item.has("grant")
+                    || item.has("recipient")) {
+                verifyReceipt(item);
+            }
             QtPluginEntry entry = entry(item);
             require(ids.add(entry.id()), "插件重复");
             entries.add(entry);
         }
         return List.copyOf(entries);
+    }
+
+    // An issuer-signed public receipt binds metadata and the ciphertext digest.
+    // The original signed bytes are retained for every later authorization.
+    private void verifyReceipt(JsonNode item) {
+        require(ENCRYPTED.equals(string(item, "seal", 16)), "不支持的官方插件加密格式");
+        require(
+                string(item, "file", 100).equals(string(item, "id", 80) + ".qtplugin")
+                        && string(item, "keyId", 32).matches("[0-9a-f]{32}")
+                        && string(item, "revision", 64).matches("[0-9a-f]{64}"),
+                "官方密文目录字段无效");
+        if (item.has("recipient") || item.has("grant")) {
+            require(
+                    string(item, "recipient", 64).matches("[a-f0-9]{64}")
+                            && string(item, "grant", 344).matches("[a-zA-Z0-9+/]{342}=="),
+                    "官方授权信封无效");
+        }
+        String proof = string(item, "proof", 65536);
+        String receipt = string(item, "receipt", 88);
+        try {
+            Signature verifier = Signature.getInstance("Ed25519");
+            verifier.initVerify(signer);
+            verifier.update((RECEIPT_DOMAIN + proof).getBytes(StandardCharsets.UTF_8));
+            byte[] signature = Base64.getDecoder().decode(receipt);
+            require(
+                    signature.length == 64
+                            && Base64.getEncoder().encodeToString(signature).equals(receipt)
+                            && verifier.verify(signature),
+                    "官方密文目录签名无效");
+            var signed = mapper.readTree(proof);
+            var published = (tools.jackson.databind.node.ObjectNode) item.deepCopy();
+            published.remove("proof");
+            published.remove("receipt");
+            require(published.equals(signed), "官方密文目录与签名不符");
+        } catch (QtException e) {
+            throw e;
+        } catch (GeneralSecurityException | RuntimeException e) {
+            throw new QtException("官方密文目录签名无效");
+        }
     }
 
     private QtPluginEntry entry(JsonNode item) {
@@ -210,7 +270,12 @@ public class QtPluginCatalog {
                 hash,
                 size,
                 item.has("notes") ? strings(item.path("notes"), 32, 1024) : List.of(),
-                List.of());
+                List.of(),
+                item.has("seal") ? ENCRYPTED : null,
+                null,
+                item.has("grant")
+                        ? new QtPluginEntry.Envelope(string(item, "proof", 65536), string(item, "receipt", 88))
+                        : null);
     }
 
     public QtPluginEntry verified(String tag, String id, String hash) {
@@ -218,9 +283,104 @@ public class QtPluginCatalog {
                 .filter(entry -> entry.id().equals(id) && entry.sha256().equals(hash))
                 .findFirst()
                 .orElseThrow(() -> new QtException("插件已变化，请重新预览目录"));
-        QtPluginEntry signed = verifyFile(readOfficial(row.url()));
+        byte[] bytes = readOfficial(row.url());
+        if (ENCRYPTED.equals(row.seal())) {
+            byte[] payload = verifyEncryptedFile(row, bytes);
+            if (row.envelope() != null) verifyInner(row, payload);
+            return row;
+        }
+        QtPluginEntry signed = verifyFile(bytes);
         require(signed.equals(row), "目录与签名清单不符");
         return signed;
+    }
+
+    private static byte[] verifyEncryptedFile(QtPluginEntry entry, byte[] bytes) {
+        require(bytes.length == entry.size() && bytes.length <= LIMIT, "密文插件大小与目录不符");
+        try {
+            String hash = HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+            require(entry.sha256().equals(hash), "密文插件摘要与目录不符");
+            String text = new String(bytes, StandardCharsets.US_ASCII);
+            require(text.startsWith(ENCRYPTED + "."), "官方插件缺少加密标识");
+            String payload = text.substring(ENCRYPTED.length() + 1);
+            byte[] decoded = Base64.getUrlDecoder().decode(payload);
+            require(
+                    decoded.length > 28
+                            && Base64.getUrlEncoder()
+                                    .withoutPadding()
+                                    .encodeToString(decoded)
+                                    .equals(payload),
+                    "官方插件密文格式无效");
+            return decoded;
+        } catch (GeneralSecurityException | IllegalArgumentException invalid) {
+            throw new QtException("无法验证官方插件密文");
+        }
+    }
+
+    private byte[] openEnvelope(QtPluginEntry row) {
+        require(ENCRYPTED.equals(row.seal()) && row.envelope() != null && keys != null, "此插件缺少发行授权");
+        try {
+            // Only a signed, exact release row can be used. The client supplies no RSA ciphertext.
+            var signed = (tools.jackson.databind.node.ObjectNode)
+                    mapper.readTree(row.envelope().proof());
+            signed.put("proof", row.envelope().proof());
+            signed.put("receipt", row.envelope().receipt());
+            verifyReceipt(signed);
+            require(row.equals(entry(signed)), "授权与发行记录不符");
+            byte[] publicKey = Base64.getDecoder().decode(keys.getPublicKeyBase64());
+            var recipient = HexFormat.of()
+                    .formatHex(MessageDigest.getInstance("SHA-256").digest(publicKey));
+            require(recipient.equals(string(signed, "recipient", 64)), "授权服务密钥与发行版本不匹配，请核对原有数据卷");
+            String grant = string(signed, "grant", 344);
+            byte[] envelope = Base64.getDecoder().decode(grant);
+            require(Base64.getEncoder().encodeToString(envelope).equals(grant), "授权信封无效");
+            return keys.unwrapPluginKey(envelope, row.sha256());
+        } catch (QtException e) {
+            throw e;
+        } catch (GeneralSecurityException | RuntimeException e) {
+            throw new QtException("无法验证官方插件授权");
+        }
+    }
+
+    private void verifyInner(QtPluginEntry row, byte[] payload) {
+        byte[] key = openEnvelope(row);
+        byte[] clear = null;
+        try {
+            var cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, new SecretKeySpec(key, "AES"), new GCMParameterSpec(128, payload, 0, 12));
+            cipher.updateAAD("QuietMusic/qtplugin/A256GCM/v1".getBytes(StandardCharsets.US_ASCII));
+            clear = cipher.doFinal(payload, 12, payload.length - 12);
+            var inner = verifyFile(clear);
+            require(
+                    row.id().equals(inner.id())
+                            && row.name().equals(inner.name())
+                            && row.versionCode() == inner.versionCode()
+                            && row.versionName().equals(inner.versionName())
+                            && row.systems().equals(inner.systems())
+                            && row.permissions().equals(inner.permissions())
+                            && row.notes().equals(inner.notes()),
+                    "密文插件与签名清单不符");
+        } catch (GeneralSecurityException e) {
+            throw new QtException("无法验证官方插件密文");
+        } finally {
+            Arrays.fill(key, (byte) 0);
+            if (clear != null) Arrays.fill(clear, (byte) 0);
+        }
+    }
+
+    void checkRecipient(QtPluginEntry row) {
+        if (row.envelope() != null) Arrays.fill(openEnvelope(row), (byte) 0);
+    }
+
+    QtPluginGrantVo authorize(QtPluginEntry row, String clientKey) {
+        byte[] key = openEnvelope(row);
+        try {
+            return QtPluginGrant.issue(row, clientKey, key);
+        } catch (GeneralSecurityException | IllegalArgumentException e) {
+            throw new QtException("无法为当前设备签发插件授权");
+        } finally {
+            Arrays.fill(key, (byte) 0);
+        }
     }
 
     public QtPluginEntry local(String content) {
@@ -241,6 +401,7 @@ public class QtPluginCatalog {
                     .newDecoder()
                     .decode(java.nio.ByteBuffer.wrap(bytes))
                     .toString();
+            require(!text.startsWith(ENCRYPTED + "."), "加密插件需核对发行签名，请填写发行标签并从官方目录导入");
             int line = text.indexOf('\n');
             int pos = text.lastIndexOf(SIGN);
             require(
@@ -259,7 +420,15 @@ public class QtPluginCatalog {
             verifier.update(text.substring(0, pos).getBytes(StandardCharsets.UTF_8));
             require(verifier.verify(Base64.getDecoder().decode(string(block, "sig", 128))), "官方签名无效");
             var header = mapper.readTree(text.substring(HEADER.length(), line - 2));
-            require(header.isObject() && !header.has("url") && !header.has("size") && !header.has("sha256"), "插件头不合法");
+            require(
+                    header.isObject()
+                            && !header.has("url")
+                            && !header.has("size")
+                            && !header.has("sha256")
+                            && !header.has("seal")
+                            && !header.has("recipient")
+                            && !header.has("grant"),
+                    "插件头不合法");
             var manifest = (tools.jackson.databind.node.ObjectNode) header;
             String file = string(header, "id", 80) + ".qtplugin";
             manifest.put("url", BASE + "plugins-" + number(header, "versionCode") + "/" + file);

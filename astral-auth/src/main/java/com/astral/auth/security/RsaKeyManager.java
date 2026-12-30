@@ -2,6 +2,7 @@ package com.astral.auth.security;
 
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -109,6 +110,25 @@ public class RsaKeyManager {
         } catch (IOException e) {
             log.warn("私钥文件权限收紧失败（请手工 chmod 600）: {} - {}", path, e.getMessage());
         }
+    }
+
+    /** 插件发行方签名的授权信封，OAEP 标签绑定密文摘要，与登录协议隔离。 */
+    public byte[] unwrapPluginKey(byte[] envelope, String sha256) throws GeneralSecurityException {
+        if (envelope.length != 256 || !sha256.matches("[0-9a-f]{64}")) {
+            throw new GeneralSecurityException("invalid plugin envelope");
+        }
+        var label = ("QuietMusic/official/grant/v1\n" + sha256).getBytes(StandardCharsets.US_ASCII);
+        Cipher cipher = Cipher.getInstance(OAEP_TRANSFORMATION);
+        cipher.init(
+                Cipher.DECRYPT_MODE,
+                privateKey,
+                new OAEPParameterSpec("SHA-256", "MGF1", MGF1ParameterSpec.SHA256, new PSource.PSpecified(label)));
+        byte[] key = cipher.doFinal(envelope);
+        if (key.length != 32) {
+            java.util.Arrays.fill(key, (byte) 0);
+            throw new GeneralSecurityException("invalid plugin key");
+        }
+        return key;
     }
 
     public String getPublicKeyBase64() {

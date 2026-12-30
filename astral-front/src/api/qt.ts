@@ -165,6 +165,8 @@ export const qtAdminApi = {
 
 export interface QtPluginEntry {
   id: string;
+  seal?: 'QTENC1' | null;
+  grantVersion?: number | null;
   platform: string;
   name: string;
   versionCode: number;

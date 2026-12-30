@@ -5,8 +5,10 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import com.astral.qt.common.QtException;
+import com.astral.qt.dto.QtPluginGrantDto;
 import com.astral.qt.dto.QtSourceReleaseCreateDto;
 import com.astral.qt.dto.vo.QtPluginEntry;
+import com.astral.qt.dto.vo.QtPluginGrantVo;
 import com.astral.qt.entity.QtSourceRelease;
 import com.astral.qt.mapper.QtSourceReleaseMapper;
 import com.astral.qt.mapper.QtSourceReportMapper;
@@ -47,7 +49,10 @@ class QtSourceServiceAdmissionTest {
                 "a".repeat(64),
                 500,
                 List.of(),
-                List.of());
+                List.of(),
+                null,
+                null,
+                null);
         QtSourceRelease row = new QtSourceRelease();
         row.setId(version);
         row.setPluginId(entry.id());
@@ -69,25 +74,27 @@ class QtSourceServiceAdmissionTest {
         for (Long version : new Long[] {null, 312L}) {
             assertEquals(
                     1,
-                    service.buildManifest(1101L, version, 2L, Set.of("stable"))
+                    service.buildManifest(1101L, version, 2L, Set.of("stable"), false)
                             .plugins()
                             .size());
         }
-        assertTrue(service.buildManifest(1101L, 999L, 2L, Set.of("stable"))
+        assertTrue(service.buildManifest(1101L, 999L, 2L, Set.of("stable"), false)
                 .plugins()
                 .isEmpty());
         assertEquals(
                 1,
-                service.buildManifest(1106L, 999L, 2L, Set.of("stable"))
+                service.buildManifest(1106L, 999L, 2L, Set.of("stable"), false)
                         .plugins()
                         .size());
-        assertTrue(service.buildManifest(1104L, 312L, 2L, Set.of("stable"))
+        assertTrue(service.buildManifest(1104L, 312L, 2L, Set.of("stable"), false)
                 .plugins()
                 .isEmpty());
-        assertTrue(service.buildManifest(1101L, 312L, 1L, Set.of("stable"))
+        assertTrue(service.buildManifest(1101L, 312L, 1L, Set.of("stable"), false)
                 .plugins()
                 .isEmpty());
-        assertTrue(service.buildManifest(1101L, 312L, 2L, Set.of()).plugins().isEmpty());
+        assertTrue(service.buildManifest(1101L, 312L, 2L, Set.of(), false)
+                .plugins()
+                .isEmpty());
     }
 
     @Test
@@ -108,7 +115,7 @@ class QtSourceServiceAdmissionTest {
                         row("qq", 7, "stable"),
                         row("wyy", 6, "stable"),
                         row("wyy", 4, "stable")));
-        var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"));
+        var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"), false);
         assertEquals(4, result.schema());
         assertEquals(2, result.hostApiVersion());
         assertEquals(
@@ -116,7 +123,7 @@ class QtSourceServiceAdmissionTest {
                 result.plugins().stream().map(QtPluginEntry::versionCode).toList());
         assertEquals(List.of(7L), result.plugins().getLast().revokedVersions());
         assertTrue(result.plugins().getFirst().revokedVersions().isEmpty());
-        var tester = service.buildManifest(1101L, 312L, 2L, Set.of("beta", "stable"));
+        var tester = service.buildManifest(1101L, 312L, 2L, Set.of("beta", "stable"), false);
         assertEquals(8L, tester.plugins().getFirst().versionCode());
         assertFalse(json.writeValueAsString(tester).contains("appVersionCodes"));
         assertThrows(UnsupportedOperationException.class, () -> result.plugins().clear());
@@ -132,12 +139,57 @@ class QtSourceServiceAdmissionTest {
         var bad = row("wyy", 9, "stable");
         bad.setIsBad(1);
         when(mapper.selectList(any())).thenReturn(List.of(bad));
-        var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"));
+        var result = service.buildManifest(1101L, 312L, 2L, Set.of("stable"), false);
         assertTrue(result.plugins().isEmpty());
         assertEquals(Map.of("quietmusic.wyy", List.of(9L)), result.revokedVersions());
         var revoked = result.revokedVersions();
         assertThrows(UnsupportedOperationException.class, revoked.get("quietmusic.wyy")::clear);
         assertThrows(UnsupportedOperationException.class, revoked::clear);
+    }
+
+    @Test
+    void grantsMatchOnlyCurrentEligibleSealedReleaseAndNeverExposeEnvelope() {
+        var sealed = row("qq", 7, "beta");
+        var record = (tools.jackson.databind.node.ObjectNode) json.readTree(sealed.getArtifacts());
+        record.put("seal", "QTENC1");
+        record.putObject("envelope").put("proof", "fixture").put("receipt", "signature");
+        sealed.setArtifacts(json.writeValueAsString(record));
+        var old = row("qq", 5, "stable");
+        var channels = Set.of("stable", "beta");
+        when(mapper.selectList(any())).thenReturn(List.of(sealed, old));
+        assertEquals(
+                5,
+                service.buildManifest(1101L, 312L, 2L, channels, false)
+                        .plugins()
+                        .getFirst()
+                        .versionCode());
+        assertTrue(
+                service.buildManifest(1101L, null, 2L, channels, true).plugins().isEmpty());
+        var current = service.buildManifest(1101L, 312L, 2L, channels, true);
+        assertEquals(7, current.plugins().getFirst().versionCode());
+        assertEquals(1, current.plugins().getFirst().grantVersion());
+        assertNull(json.readValue(old.getArtifacts(), QtPluginEntry.class).grantVersion());
+        assertFalse(json.writeValueAsString(current).contains("envelope"));
+        String point = "A".repeat(87) + "=";
+        var dto = new QtPluginGrantDto("quietmusic.qq", 7L, "a".repeat(64), 1101L, 312L, 2L, point);
+        var answer = new QtPluginGrantVo("server", "wrapped");
+        when(catalog.authorize(json.readValue(sealed.getArtifacts(), QtPluginEntry.class), point))
+                .thenReturn(answer);
+        assertSame(answer, service.authorize(dto, channels));
+        assertThrows(QtException.class, () -> service.authorize(dto, Set.of("stable")));
+        for (var invalid : List.of(
+                new QtPluginGrantDto("quietmusic.qq", 7L, "b".repeat(64), 1101L, 312L, 2L, point),
+                new QtPluginGrantDto("quietmusic.qq", 7L, "a".repeat(64), 1101L, 0L, 2L, point),
+                new QtPluginGrantDto("quietmusic.qq", 5L, "a".repeat(64), 1101L, 312L, 2L, point),
+                new QtPluginGrantDto("quietmusic.qq", 7L, "a".repeat(64), 1103L, 312L, 2L, point))) {
+            assertThrows(QtException.class, () -> service.authorize(invalid, channels));
+        }
+        sealed.setIsPublished(0);
+        assertThrows(QtException.class, () -> service.authorize(dto, channels));
+        sealed.setIsPublished(1);
+        sealed.setIsBad(1);
+        assertThrows(QtException.class, () -> service.authorize(dto, channels));
+        verify(catalog, times(1)).authorize(any(), any());
     }
 
     @Test

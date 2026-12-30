@@ -6,8 +6,10 @@ import com.astral.auth.security.PermissionChecker;
 import com.astral.common.annotation.RateLimit;
 import com.astral.common.exception.BusinessException;
 import com.astral.common.result.Result;
+import com.astral.qt.dto.QtPluginGrantDto;
 import com.astral.qt.dto.QtSourceReportDto;
 import com.astral.qt.dto.vo.QtGithubAccelVo;
+import com.astral.qt.dto.vo.QtPluginGrantVo;
 import com.astral.qt.dto.vo.QtSourceManifestVo;
 import com.astral.qt.entity.QtAppUpdate;
 import com.astral.qt.service.QtAppService;
@@ -152,13 +154,19 @@ public class QtAppController {
             @RequestParam("platform") Long platform,
             @RequestParam(value = "appVersionCode", required = false) Long appVersionCode,
             @RequestParam(value = "hostApiVersion", required = false) Long hostApiVersion,
+            @RequestParam(value = "grantVersion", required = false) Integer grantVersion,
             @RequestHeader(value = "satoken", required = false) String satoken,
             @RequestHeader(value = "If-None-Match", required = false) String ifNoneMatch)
             throws Exception {
         // 可见渠道集合：无权限者只有 stable，有 user:qt:source:channel:beta 者额外可见 beta
         Set<String> channels =
                 dataScopeResolver.resolveChannelsByToken(satoken, PermissionChecker.QT_SOURCE_CHANNEL_SCOPE);
-        QtSourceManifestVo manifest = sourceService.buildManifest(platform, appVersionCode, hostApiVersion, channels);
+        QtSourceManifestVo manifest = sourceService.buildManifest(
+                platform,
+                appVersionCode,
+                hostApiVersion,
+                channels,
+                Integer.valueOf(1).equals(grantVersion));
         var stable = objectMapper.createObjectNode();
         stable.set("data", objectMapper.valueToTree(manifest));
         stable.put("channels", String.join(",", new TreeSet<>(channels)));
@@ -177,6 +185,20 @@ public class QtAppController {
                 .eTag(etag)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(body);
+    }
+
+    @Operation(summary = "为当前可见的官方插件签发单文件设备授权")
+    @RateLimit(key = "ip", limit = 120, duration = 60, message = "授权请求过于频繁，请稍后再试")
+    @PostMapping("/source/authorize")
+    public ResponseEntity<Result<QtPluginGrantVo>> authorizeSource(
+            @Valid @RequestBody QtPluginGrantDto request,
+            @RequestHeader(value = "satoken", required = false) String satoken) {
+        var channels = dataScopeResolver.resolveChannelsByToken(satoken, PermissionChecker.QT_SOURCE_CHANNEL_SCOPE);
+        var grant = sourceService.authorize(request, channels);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CACHE_CONTROL, "private, no-store")
+                .varyBy("satoken")
+                .body(Result.success(grant));
     }
 
     /** 装载结果上报（免认证）：装机分布统计与坏包发现 */

@@ -348,11 +348,18 @@
 | GET | `/update?type=&version=&channel=` | APK 更新信息（type=1101/1102） |
 | GET | `/version/check?type=&version=&versionName=` | 校验是否官方版本 |
 | GET | `/github/accels` | GitHub 加速节点列表 |
-| GET | `/source/plugins?platform=&appVersionCode=&hostApiVersion=2` | 获取适配设备与可见渠道的插件目录 |
+| GET | `/source/plugins?platform=&appVersionCode=&hostApiVersion=2&grantVersion=1` | 获取适配设备与可见渠道的插件目录 |
+| POST | `/source/authorize` | 为当前可投放的官方加密文件签发一次密钥交换响应，每 IP 每分钟 120 次 |
 | GET | `/source/manifest` | 旧客户端固定收到协议 3 的空发行结果，保持本机已装版本 |
 | POST | `/source/report` | 按官方插件、设备及版本上报加载结果 |
 
 插件目录返回 `schema: 4`、`hostApiVersion: 2`、`plugins` 和 `revokedVersions`。每项指定独立插件标识、清单、版本、下载地址、字节数和 SHA-256。即使没有可用版本，也可能有须停用的撤销记录。ETag 随可见内容变化，按登录态隔离。上报字段为 `pluginId`、`platform`、`appVersionCode`、`sourceVersionCode`、`result`（success 或 failed）和 `detail`（loaded 或 load_error）。
+
+支持自动授权的宿主请求目录时传 `grantVersion=1`。只有同时带 `seal: "QTENC1"` 和 `grantVersion: 1` 的官方目录条目可自动授权。旧宿主沿用最后一个符合条件的兼容版本，仍接收撤销记录。指定应用版本白名单时，新宿主须命中名单。
+
+授权请求是 JSON，包含 `pluginId`、`sourceVersionCode`、`sha256`（小写十六进制）、`platform`、`appVersionCode`、`hostApiVersion`（2）和 `publicKey`。客户端为每次请求生成临时 P-256 密钥对，公钥为 65 字节未压缩点的标准 Base64。服务端重新查询该系统、版本和渠道当前有效的文件，要求标识、版本和摘要一致。游客沿用 stable 可见范围，beta 需要对应账号权限。撤回后停止签发，永久撤销由客户端在下次取得撤销记录后执行。
+
+成功响应的 `data.publicKey` 为同格式的服务端临时公钥，`data.wrapped` 为标准 Base64 编码的 12 字节 nonce、32 字节密钥密文及 16 字节认证标签。用 ECDH 共享值经 HKDF-SHA256 派生 32 字节，盐为文件摘要的原始 32 字节，info 与 AES-256-GCM 附加认证数据均为 `QuietMusic/official/device/v1\n<pluginId>\n<sourceVersionCode>\n<sha256>` 的 UTF-8 字节，分隔符是换行。响应标记 `private, no-store`。客户端解密后须验证内层发行签名与清单。
 
 覆盖更新顺序为先执行插件与路由表迁移、部署接口，再上架对应系统的八个签名插件，核对公开渠道目录后投放客户端。旧版安装记录只在设备读取，旧整包版本号与插件版本号分别计数。升级后在启动或恢复联网时补齐缺少的平台。
 
@@ -370,7 +377,8 @@
 | POST | `/github-accels/cache/evict` | 失效加速节点缓存 |
 | POST | `/github-accels/probe` | 探测节点可用性 |
 | GET | `/source-releases/catalog?tag=plugins-YYYYMMDDnn` | 从官方目录预览可发布的平台与文件摘要 |
-| GET | `/source-releases` | 分页查询平台插件 |
+| POST | `/source-releases/catalog/local` | 用 localFile 预览单个历史签名文件 |
+| GET | `/source-releases` | 分页查询平台插件，可按 channel、platform、pluginId 和 published 筛选 |
 | GET | `/source-releases/stats` | 按插件汇总加载结果 |
 | POST | `/source-releases` | 提交 catalogTag、pluginId、sha256、platforms、appVersionCodes、channel 和 notes |
 | PUT | `/source-releases/{id}` | 调整可编辑版本的投放条件或说明 |
@@ -379,7 +387,15 @@
 | POST | `/source-releases/{id}/bad?rollbackTo=` | 撤销问题版本，可指定同一插件的可用旧版本号 |
 | DELETE | `/source-releases/{id}` | 删除可清理的发布记录 |
 
-服务端按官方标签和摘要重新核对目录与插件签名。每个平台独立发布，历史记录保留。发布渠道为 stable 或 beta。表结构变更见 Flyway `V20261228001` 和 `V20261228002`。
+管理台读取目录后可多选或全选，按每个插件支持的系统与勾选系统的交集创建独立草稿。渠道、更新说明和应用版本条件共用，每个请求只提交投放系统对应的版本条件。某个插件没有可用的投放系统时需要先调整选择。创建草稿时，服务端重新核对发行标签、插件标识、摘要与文件。导入历史签名文件时以 `localFile` 代替 `catalogTag`，两者互斥。
+
+导入官方加密文件时，服务端从 CNB 取回目录和密文，用内置 Ed25519 公钥验证 `proof`、`receipt` 和密文摘要，核对文件大小、部署公钥指纹和授权信封，解密后再次验证签名与清单。原始签名信封随现有发行记录保存。管理台和设备目录只返回授权能力标记。授权服务仅处理已验签的发行记录。历史签名文件保留原校验流程，早期没有授权信封的密文仍需手动解锁。
+
+部署前保留原有 RSA 密钥数据卷及备份，所有实例使用同一密钥对。若提示「授权服务密钥与发行版本不匹配」，先核对挂载和实例配置。计划轮换时先与发行方同步接收公钥，再按新版本重新签发。发行根密钥仅在受控发行环境使用。
+
+列表可混选本页已发布与未发布的记录。批量发布和删除适用于未发布的记录。批量撤回和永久撤销适用于已发布的记录。批量撤销使用自动回退，指定回退版本请使用单行操作。永久撤销的记录保留用于客户端回退。管理台在确认前列明跳过项，按顺序调用现有单条接口。每条记录独立鉴权、加锁、提交，已成功的操作立即生效。失败后可核对提示，只重试未完成项。
+
+发布渠道为 stable 或 beta。表结构变更见 Flyway `V20261228001` 和 `V20261228002`。
 
 ---
 

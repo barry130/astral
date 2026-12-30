@@ -73,6 +73,65 @@ class QtPluginCatalogTest {
     }
 
     @Test
+    void encryptedCatalogBindsPublicFieldsAndExactFileWithoutAnUnlockCode() throws Exception {
+        var signer = KeyPairGenerator.getInstance("Ed25519").generateKeyPair();
+        var data = mapper.createObjectNode();
+        data.put("schema", 4);
+        data.put("hostApiVersion", 2);
+        data.put("tag", TAG);
+        String name = "quietmusic.qq.qtplugin";
+        String url = QtPluginCatalog.BASE + TAG + "/" + name;
+        byte[] bytes = ("QTENC1." + Base64.getUrlEncoder().withoutPadding().encodeToString(new byte[37]))
+                .getBytes(StandardCharsets.US_ASCII);
+        String hash =
+                HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes));
+        var row = data.putArray("plugins").addObject();
+        row.put("id", "quietmusic.qq");
+        row.put("name", "音乐 🎵");
+        row.put("platform", "qq");
+        row.put("format", "script");
+        row.put("apiVersion", 2);
+        row.put("versionCode", 2026122801L);
+        row.put("versionName", "2.0.0");
+        row.putArray("systems").add(1101).add(1103);
+        row.putArray("permissions").add("network").add("account");
+        row.put("url", url);
+        row.put("file", name);
+        row.put("sha256", hash);
+        row.put("size", bytes.length);
+        row.put("revision", "a".repeat(64));
+        row.put("keyId", "b".repeat(32));
+        row.put("seal", "QTENC1");
+        String proof = mapper.writeValueAsString(row);
+        Signature sig = Signature.getInstance("Ed25519");
+        sig.initSign(signer.getPrivate());
+        sig.update(("QuietMusic/official/receipt/v1\n" + proof).getBytes(StandardCharsets.UTF_8));
+        row.put("proof", proof);
+        row.put("receipt", Base64.getEncoder().encodeToString(sig.sign()));
+        var catalog = new QtPluginCatalog(mapper, signer.getPublic(), uri -> {
+            if (uri.toString().equals(QtPluginCatalog.BASE + TAG + "/plugins.json"))
+                return mapper.writeValueAsBytes(data);
+            assertEquals(url, uri.toString());
+            return bytes;
+        });
+        assertEquals("QTENC1", catalog.verified(TAG, "quietmusic.qq", hash).seal());
+        assertThrows(QtException.class, () -> catalog.local(Base64.getEncoder().encodeToString(bytes)));
+        row.put("versionName", "被修改");
+        assertThrows(QtException.class, () -> catalog.list(TAG));
+        row.put("versionName", "2.0.0");
+        row.put("proof", proof + " ");
+        assertThrows(QtException.class, () -> catalog.list(TAG));
+        row.put("proof", proof);
+        bytes[20] ^= 1;
+        assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.qq", hash));
+        row.remove("seal");
+        assertThrows(QtException.class, () -> catalog.list(TAG));
+        row.remove("receipt");
+        row.remove("proof");
+        assertThrows(QtException.class, () -> catalog.verified(TAG, "quietmusic.qq", hash));
+    }
+
+    @Test
     void malformedTagsNeverReachTransportAndInvalidCatalogsCannotBeImported() throws Exception {
         var catalog = new QtPluginCatalog(mapper, null, uri -> fail("unexpected network"));
         for (String tag : new String[] {null, "", "plugins-1", "https://example.org", "../latest", TAG + "/x"}) {
@@ -82,7 +141,7 @@ class QtPluginCatalogTest {
             assertThrows(QtException.class, () -> catalog.parse(mapper.readTree(text), TAG));
         }
         assertThrows(QtException.class, () -> catalog.parse(null, TAG));
-        assertNotNull(new QtPluginCatalog(mapper));
+        assertNotNull(new QtPluginCatalog(mapper, null));
         var unavailable = new QtPluginCatalog(mapper, null, uri -> {
             throw new java.io.IOException("private network details");
         });

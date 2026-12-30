@@ -1,8 +1,9 @@
 package com.astral.qt.dto.vo;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 
-/** Only public catalog fields. The full manifest and line definitions live in the signed file. */
+/** Catalog entry stored with its signed envelope. Strip the envelope before returning any public view. */
 public record QtPluginEntry(
         String id,
         String name,
@@ -17,8 +18,19 @@ public record QtPluginEntry(
         String sha256,
         long size,
         List<String> notes,
-        List<Long> revokedVersions) {
+        List<Long> revokedVersions,
+        String seal,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Integer grantVersion,
+        @JsonInclude(JsonInclude.Include.NON_NULL) Envelope envelope) {
+    /** Signed public ciphertext only. Kept in the release record, omitted from client and admin responses. */
+    public record Envelope(String proof, String receipt) {}
+
+    public QtPluginEntry publicEntry() {
+        return envelope == null ? this : forDevices(systems, null, revokedVersions);
+    }
+
     public QtPluginEntry {
+        if (envelope != null) grantVersion = 1;
         systems = List.copyOf(systems);
         permissions = List.copyOf(permissions);
         notes = List.copyOf(notes);
@@ -40,6 +52,9 @@ public record QtPluginEntry(
                 sha256,
                 size,
                 message == null || message.isBlank() ? notes : List.of(message),
-                revoked);
+                revoked,
+                seal,
+                grantVersion,
+                null);
     }
 }

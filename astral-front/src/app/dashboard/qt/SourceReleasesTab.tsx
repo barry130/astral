@@ -13,6 +13,7 @@ import {
 } from '@/components/antd-compat';
 import {
   BarChartOutlined,
+  CheckOutlined,
   CloudUploadOutlined,
   DeleteOutlined,
   EditOutlined,
@@ -20,6 +21,7 @@ import {
   PlusOutlined,
   RollbackOutlined,
 } from '@/components/antd-compat/icons';
+import { Checkbox } from '@/components/ui/checkbox';
 import { ActionIcon } from '@/components/action-icon';
 import { FilterBar } from '@/components/filter-bar';
 import { ResizableTable } from '@/components/ResizableTable';
@@ -50,6 +52,50 @@ const emptyScope: QtSourceScope = {
   notes: '',
   appVersionCodes: {},
 };
+
+type BatchAction = 'publish' | 'unpublish' | 'markBad' | 'remove';
+
+const batchActions = {
+  publish: {
+    title: '批量发布',
+    message: '发布后，符合投放条件的用户将收到这些插件。',
+    published: false,
+  },
+  unpublish: { title: '批量撤回', message: '停止投放，已安装的版本继续使用。', published: true },
+  markBad: {
+    title: '批量撤销版本',
+    message: '永久撤销这些版本，客户端将自动选择可用版本回退。',
+    published: true,
+  },
+  remove: {
+    title: '批量删除',
+    message: '永久删除未发布的记录。删除已发布的插件前，请先撤回。',
+    published: false,
+  },
+} satisfies Record<BatchAction, { title: string; message: string; published: boolean }>;
+
+function applicable(row: QtSourceRelease, action: BatchAction) {
+  return !row.bad && row.published === batchActions[action].published;
+}
+
+function releaseScope(scope: QtSourceScope, plugin: QtPluginEntry): QtSourceScope {
+  const platforms = scope.platforms.filter((platform) => plugin.systems.includes(platform));
+  return {
+    ...scope,
+    platforms,
+    appVersionCodes: Object.fromEntries(platforms.map((p) => [p, scope.appVersionCodes[p] ?? []])),
+  };
+}
+
+type BatchItem = {
+  id: string;
+  name: string;
+  run: () => Promise<{ code: number; msg?: string }>;
+};
+
+function supportedSystems(items: QtPluginEntry[]) {
+  return [...new Set(items.flatMap((item) => item.systems))];
+}
 
 function versionOptions(updates: QtUpdate[], system: number, selected: number[]) {
   const options = new Map<number, string>();
@@ -104,7 +150,23 @@ export default function SourceReleasesTab() {
   const localFile = useRef('');
   const filePicker = useRef<HTMLInputElement>(null);
   const validTag = /^plugins-\d{10,12}$/.test(tag.trim());
-  const [selected, setSelected] = useState<QtPluginEntry>();
+  const [selected, setSelected] = useState<QtPluginEntry[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [batch, setBatch] = useState<BatchAction>();
+  const [failures, setFailures] = useState<Record<string, string>>({});
+  const [progress, setProgress] = useState('');
+  const [imported, setImported] = useState<string[]>([]);
+  const [published, setPublished] = useState<string>();
+  const [customSystems, setCustomSystems] = useState(false);
+  const supported = supportedSystems(selected);
+  const activeSystems = scope.platforms.filter((platform) => supported.includes(platform));
+  const incompatible = selected.filter(
+    (item) => !item.systems.some((p) => scope.platforms.includes(p)),
+  );
+  const selectable = releases.filter((row) => !row.bad);
+  const chosen = selectable.filter((row) => picked.includes(row.id));
+  const targetsForBatch = batch ? chosen.filter((row) => applicable(row, batch)) : [];
+  const remaining = entries.filter((entry) => !imported.includes(entry.id));
   const [versions, setVersions] = useState<QtUpdate[]>([]);
   const [stats, setStats] = useState<QtSourceStatRow[] | null>(null);
   const [revoking, setRevoking] = useState<QtSourceRelease>();
@@ -124,21 +186,32 @@ export default function SourceReleasesTab() {
     const request = ++listSeq.current;
     setLoading(true);
     try {
-      const res = await sourceReleaseApi.list(page, 10, { channel, platform });
+      const res = await sourceReleaseApi.list(page, 10, {
+        channel,
+        platform,
+        published: published ? published === 'true' : undefined,
+      });
       if (request !== listSeq.current) return;
       assertOk(res);
       if (!res.data.records?.length && page > 1) {
         setPage(page - 1);
         return;
       }
-      setReleases(res.data.records || []);
+      const records = res.data.records || [];
+      setReleases(records);
+      setPicked((prev) => prev.filter((id) => records.some((row) => row.id === id && !row.bad)));
       setTotal(res.data.total || 0);
     } catch (error) {
-      if (request === listSeq.current) message.error(getErrorMessage(error, '加载发布记录失败'));
+      if (request === listSeq.current) {
+        setReleases([]);
+        setPicked([]);
+        setTotal(0);
+        message.error(getErrorMessage(error, '加载发布记录失败'));
+      }
     } finally {
       if (request === listSeq.current) setLoading(false);
     }
-  }, [channel, page, platform]);
+  }, [channel, page, platform, published]);
 
   useEffect(() => {
     const requests = listSeq;
@@ -173,8 +246,12 @@ export default function SourceReleasesTab() {
     previewSeq.current++;
     localFile.current = '';
     setPreviewError('');
-    setSelected(undefined);
+    setSelected([]);
+    setCustomSystems(false);
+    setImported([]);
+    setFailures({});
     setEntries([]);
+    setScope((prev) => ({ ...prev, platforms: [], appVersionCodes: {} }));
     setPreviewing(false);
   }
 
@@ -190,7 +267,7 @@ export default function SourceReleasesTab() {
     resetPreview();
     setTag('');
     setVersions([]);
-    setSelected(row?.plugin);
+    setSelected(row ? [row.plugin] : []);
     setEditor(row ?? 'new');
     setScope(
       row
@@ -213,9 +290,32 @@ export default function SourceReleasesTab() {
       });
   }
 
-  function selectEntry(entry: QtPluginEntry) {
-    setSelected(entry);
-    setScope((prev) => ({ ...prev, platforms: entry.systems, appVersionCodes: {} }));
+  function selectEntries(items: QtPluginEntry[]) {
+    setSelected(items);
+    // Keep an explicit device choice when its last matching plugin is toggled off and back on.
+    if (!customSystems || !items.length) {
+      setScope((prev) => ({ ...prev, platforms: supportedSystems(items) }));
+    }
+    if (items.length === 0) setCustomSystems(false);
+  }
+
+  function toggleEntry(item: QtPluginEntry) {
+    const ids = new Set(selected.map((entry) => entry.id));
+    if (ids.has(item.id)) ids.delete(item.id);
+    else ids.add(item.id);
+    selectEntries(remaining.filter((entry) => ids.has(entry.id)));
+  }
+
+  function closeBatch() {
+    if (writing.current) return;
+    setBatch(undefined);
+    setFailures({});
+  }
+
+  function changePage(next: number) {
+    if (writing.current) return;
+    setPicked([]);
+    setPage(next);
   }
 
   async function preview(file?: File) {
@@ -231,7 +331,8 @@ export default function SourceReleasesTab() {
         assertOk(res);
         localFile.current = data;
         setEntries([res.data]);
-        selectEntry(res.data);
+        setSelected([res.data]);
+        setScope((prev) => ({ ...prev, platforms: res.data.systems, appVersionCodes: {} }));
       } else {
         const res = await sourceReleaseApi.catalog(tag.trim());
         if (request !== previewSeq.current) return;
@@ -268,26 +369,95 @@ export default function SourceReleasesTab() {
     }
   }
 
-  async function saveDraft() {
-    if (!editor || !selected || !scope.platforms.length || previewing) return;
-    const appVersionCodes = Object.fromEntries(
-      scope.platforms.map((p) => [p, scope.appVersionCodes[p] ?? []]),
-    );
-    const data = { ...scope, appVersionCodes };
-    if (editor === 'new') {
-      await write(
-        () =>
-          sourceReleaseApi.create({
-            ...data,
-            ...(localFile.current ? { localFile: localFile.current } : { catalogTag: tag.trim() }),
-            pluginId: selected.id,
-            sha256: selected.sha256,
-          }),
-        '验签通过，已创建草稿',
-      );
-    } else {
-      await write(() => sourceReleaseApi.update(editor.id, data), '已更新投放条件');
+  // Each request reuses the existing per-release transaction and permission check.
+  // Run writes once. If an item fails, keep only the affected selections for review.
+  async function runItems(items: BatchItem[], importing: boolean) {
+    if (!canEdit || writing.current || !items.length) return;
+    const generation = ++dialogSeq.current;
+    writing.current = true;
+    setSaving(true);
+    setFailures({});
+    const failed: Record<string, string> = {};
+    const completed: string[] = [];
+    try {
+      for (const [index, item] of items.entries()) {
+        if (generation !== dialogSeq.current) return;
+        setProgress(`正在处理 ${index + 1}/${items.length} · ${item.name}`);
+        try {
+          assertOk(await item.run());
+          completed.push(item.id);
+        } catch (error) {
+          failed[item.id] = getErrorMessage(error, '处理结果未知，请先刷新核对');
+        }
+      }
+      if (generation !== dialogSeq.current) return;
+      const count = Object.keys(failed).length;
+      if (count) {
+        setFailures(failed);
+        if (importing) {
+          setImported((prev) => [...prev, ...completed]);
+          selectEntries(selected.filter((item) => item.id in failed));
+        } else {
+          setPicked(Object.keys(failed));
+        }
+        message.error(`成功 ${completed.length} 项，${count} 项未完成，请核对后重试`);
+      } else {
+        if (importing) closeEditor();
+        else setBatch(undefined);
+        setPicked([]);
+        message.success(
+          importing
+            ? `验签通过，已创建 ${completed.length} 份草稿`
+            : `已处理 ${completed.length} 项`,
+        );
+      }
+      await load();
+    } finally {
+      writing.current = false;
+      setSaving(false);
+      setProgress('');
     }
+  }
+
+  async function runBatch() {
+    if (!batch || loading) return;
+    await runItems(
+      targetsForBatch.map((row) => ({
+        id: row.id,
+        name: row.plugin.name,
+        run: () => sourceReleaseApi[batch](row.id),
+      })),
+      false,
+    );
+  }
+
+  async function saveDraft() {
+    if (!editor || !selected.length || !scope.platforms.length || incompatible.length || previewing)
+      return;
+    if (editor !== 'new') {
+      await write(
+        () => sourceReleaseApi.update(editor.id, releaseScope(scope, editor.plugin)),
+        '已更新投放条件',
+      );
+      return;
+    }
+    const source = localFile.current
+      ? { localFile: localFile.current }
+      : { catalogTag: tag.trim() };
+    await runItems(
+      selected.map((plugin) => ({
+        id: plugin.id,
+        name: plugin.name,
+        run: () =>
+          sourceReleaseApi.create({
+            ...releaseScope(scope, plugin),
+            ...source,
+            pluginId: plugin.id,
+            sha256: plugin.sha256,
+          }),
+      })),
+      true,
+    );
   }
 
   async function openRevocation(row: QtSourceRelease) {
@@ -330,6 +500,42 @@ export default function SourceReleasesTab() {
   }
 
   const columns = [
+    ...(canEdit
+      ? [
+          {
+            key: 'select',
+            title: (
+              <Checkbox
+                aria-label="全选本页可操作插件"
+                disabled={loading || saving || !selectable.length}
+                checked={
+                  chosen.length === 0
+                    ? false
+                    : chosen.length === selectable.length
+                      ? true
+                      : 'indeterminate'
+                }
+                onCheckedChange={(checked) =>
+                  setPicked(checked ? selectable.map((row) => row.id) : [])
+                }
+              />
+            ),
+            width: 48,
+            render: (_: unknown, row: QtSourceRelease) => (
+              <Checkbox
+                aria-label={`选择 ${row.plugin.name} ${row.sourceVersionName} ${enumLabel(channels, row.channel)}`}
+                disabled={row.bad || saving || loading}
+                checked={!row.bad && picked.includes(row.id)}
+                onCheckedChange={(checked) =>
+                  setPicked((prev) =>
+                    checked ? [...prev, row.id] : prev.filter((id) => id !== row.id),
+                  )
+                }
+              />
+            ),
+          },
+        ]
+      : []),
     {
       title: '插件',
       dataIndex: 'pluginId',
@@ -337,6 +543,7 @@ export default function SourceReleasesTab() {
       render: (id: string, row: QtSourceRelease) => (
         <div>
           {row.plugin.name}
+          {row.plugin.seal === 'QTENC1' && <Tag>{row.plugin.grantVersion === 1 ? '加密 · 自动授权' : '加密 · 手动解锁'}</Tag>}
           <div className="text-muted-foreground text-xs">{id}</div>
         </div>
       ),
@@ -443,53 +650,157 @@ export default function SourceReleasesTab() {
 
   return (
     <div className="flex flex-col gap-3 md:min-h-0 md:flex-1">
-      <FilterBar className="shrink-0">
-        <Space wrap>
-          {canEdit && (
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              disabled={saving}
-              onClick={() => openEditor()}
-            >
-              导入插件
+      <FilterBar
+        className="shrink-0"
+        actions={
+          <Space wrap>
+            {canEdit && (
+              <Button
+                type="primary"
+                icon={<PlusOutlined />}
+                disabled={saving}
+                onClick={() => openEditor()}
+              >
+                导入插件
+              </Button>
+            )}
+            <Button icon={<BarChartOutlined />} disabled={saving} onClick={showStats}>
+              装载统计
             </Button>
-          )}
-          <Button icon={<BarChartOutlined />} onClick={showStats}>
-            装载统计
-          </Button>
+          </Space>
+        }
+      >
+        <Space wrap>
           <Select
             allowClear
+            disabled={saving}
             placeholder="全部渠道"
             style={{ width: 140 }}
             value={channel}
             options={channels}
             onChange={(v) => {
               setChannel(v);
-              setPage(1);
+              changePage(1);
             }}
           />
           <Select
             allowClear
+            disabled={saving}
             placeholder="全部系统"
             style={{ width: 140 }}
             value={platform}
             options={systems}
             onChange={(v) => {
               setPlatform(v);
-              setPage(1);
+              changePage(1);
+            }}
+          />
+          <Select
+            allowClear
+            disabled={saving}
+            placeholder="全部发布状态"
+            style={{ width: 150 }}
+            value={published}
+            options={[
+              { value: 'false', label: '未发布' },
+              { value: 'true', label: '已发布及已撤销' },
+            ]}
+            onChange={(value) => {
+              setPublished(value);
+              changePage(1);
             }}
           />
         </Space>
       </FilterBar>
+      {canEdit && chosen.length > 0 && (
+        <div
+          role="group"
+          aria-label="批量操作"
+          className="bg-muted/50 flex shrink-0 flex-wrap items-center gap-2 rounded-md border px-3 py-2"
+        >
+          <span className="text-sm font-medium" aria-live="polite">
+            已选 {chosen.length} 项
+          </span>
+          {(Object.keys(batchActions) as BatchAction[]).map((action) => (
+            <Button
+              key={action}
+              size="small"
+              danger={action === 'remove' || action === 'markBad'}
+              disabled={saving || loading || !chosen.some((row) => applicable(row, action))}
+              onClick={() => {
+                setFailures({});
+                setBatch(action);
+              }}
+            >
+              {batchActions[action].title}
+            </Button>
+          ))}
+          <Button
+            className="ml-auto"
+            type="link"
+            size="small"
+            disabled={saving}
+            onClick={() => setPicked([])}
+          >
+            清空选择
+          </Button>
+        </div>
+      )}
       <ResizableTable
         rowKey="id"
         columns={columns}
         dataSource={releases}
         loading={loading}
         scroll={{ x: 'max-content' }}
-        pagination={{ current: page, total, pageSize: 10, onChange: setPage }}
+        pagination={{ current: page, total, pageSize: 10, onChange: changePage }}
       />
+      {batch && (
+        <Modal
+          title={batchActions[batch].title}
+          open
+          onCancel={closeBatch}
+          onOk={runBatch}
+          okText={
+            Object.keys(failures).length
+              ? '重试未完成项'
+              : '确认' + batchActions[batch].title.slice(2)
+          }
+          okButtonProps={{
+            disabled: loading || !canEdit || !targetsForBatch.length,
+            danger: batch === 'remove' || batch === 'markBad',
+          }}
+          confirmLoading={saving}
+          cancelButtonProps={{ disabled: saving }}
+          width={540}
+        >
+          <div className="space-y-3 text-sm">
+            <p>{batchActions[batch].message}</p>
+            <p className="text-muted-foreground">
+              将处理 {targetsForBatch.length} 项
+              {chosen.length > targetsForBatch.length &&
+                `，跳过 ${chosen.length - targetsForBatch.length} 项状态不符的记录`}
+            </p>
+            <ul className="max-h-60 divide-y overflow-y-auto">
+              {chosen.map((row) => (
+                <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>
+                    {row.plugin.name} · {row.sourceVersionName} · {enumLabel(channels, row.channel)}
+                  </span>
+                  <span className="text-muted-foreground">
+                    {!applicable(row, batch) ? '跳过' : row.published ? '已发布' : '未发布'}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {Object.entries(failures).map(([id, why]) => (
+              <p key={id} role="alert" className="text-destructive break-words">
+                {chosen.find((row) => row.id === id)?.plugin.name ?? id} · {why}
+              </p>
+            ))}
+            {progress && <p role="status">{progress}</p>}
+          </div>
+        </Modal>
+      )}
       <Modal
         title={editor === 'new' ? '从官方目录导入插件' : '编辑插件投放'}
         open={editor != null}
@@ -499,15 +810,25 @@ export default function SourceReleasesTab() {
         }}
         onOk={saveDraft}
         confirmLoading={saving}
-        okButtonProps={{ disabled: !canEdit || !selected || !scope.platforms.length || previewing }}
+        okText={editor === 'new' && selected.length > 1 ? `导入 ${selected.length} 个插件` : '确定'}
+        cancelButtonProps={{ disabled: saving }}
+        okButtonProps={{
+          disabled:
+            !canEdit ||
+            !selected.length ||
+            !scope.platforms.length ||
+            !!incompatible.length ||
+            previewing,
+        }}
         destroyOnClose
       >
         <div className="flex flex-col gap-4">
           {editor === 'new' && (
             <>
-              <label>发行标签</label>
+              <label htmlFor="plugin-release-tag">发行标签</label>
               <Space>
                 <Input
+                  id="plugin-release-tag"
                   aria-label="发行标签"
                   placeholder="plugins-YYYYMMDDNN"
                   value={tag}
@@ -557,62 +878,122 @@ export default function SourceReleasesTab() {
                 </a>
               </div>
               {entries.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {entries.map((entry) => (
-                    <Button
-                      key={entry.id}
-                      type={selected?.id === entry.id ? 'primary' : 'default'}
-                      disabled={saving}
-                      onClick={() => {
-                        if (selected?.id !== entry.id) selectEntry(entry);
-                      }}
-                    >
-                      {entry.name} · {entry.versionName}
-                    </Button>
-                  ))}
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm" aria-live="polite">
+                      已选 {selected.length} / {remaining.length} 个插件
+                    </span>
+                    {remaining.length > 1 && (
+                      <Button
+                        type="link"
+                        size="small"
+                        disabled={saving}
+                        onClick={() =>
+                          selectEntries(selected.length === remaining.length ? [] : remaining)
+                        }
+                      >
+                        {selected.length === remaining.length ? '取消全选' : '全选插件'}
+                      </Button>
+                    )}
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {entries.map((entry) => {
+                      const checked = selected.some((item) => item.id === entry.id);
+                      const done = imported.includes(entry.id);
+                      return (
+                        <div key={entry.id} className="min-w-0 space-y-1">
+                          <Button
+                            block
+                            aria-pressed={checked}
+                            className="aria-pressed:border-primary aria-pressed:bg-primary/5 aria-pressed:text-primary justify-start"
+                            disabled={saving || done}
+                            icon={checked || done ? <CheckOutlined /> : undefined}
+                            onClick={() => toggleEntry(entry)}
+                          >
+                            <span className="truncate">
+                              {entry.name} · {entry.versionName}
+                            </span>
+                          </Button>
+                          {done && <div className="text-muted-foreground text-xs">已导入</div>}
+                          {failures[entry.id] && (
+                            <div role="alert" className="text-destructive text-xs break-words">
+                              {failures[entry.id]}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </>
           )}
-          {selected && (
+          {selected.length > 0 && (
             <>
-              <div className="rounded-md border p-3 text-sm">
-                <strong>
-                  {selected.id} · API {selected.apiVersion}
-                </strong>
-                <div>
-                  {Math.ceil(selected.size / 1024)} KiB ·{' '}
-                  {selected.permissions.includes('account') ? '网络与平台账号' : '仅网络'}
-                </div>
-                <div className="text-muted-foreground text-xs break-all">
-                  SHA-256 {selected.sha256}
-                </div>
-                {selected.notes.map((note, i) => (
-                  <div key={i}>{note}</div>
+              <div className="max-h-56 divide-y overflow-y-auto rounded-md border px-3 text-sm">
+                {selected.map((item) => (
+                  <details key={item.id} className="py-2" open={selected.length === 1}>
+                    <summary className="cursor-pointer">
+                      <strong>{item.name}</strong> · {Math.ceil(item.size / 1024)} KiB ·{' '}
+                      {item.permissions.includes('account') ? '网络与平台账号' : '仅网络'}
+                      {item.seal === 'QTENC1' && (item.grantVersion === 1 ? ' · 加密 · 自动授权' : ' · 加密 · 手动解锁')}
+                    </summary>
+                    <div className="text-muted-foreground mt-1 text-xs break-all">
+                      {item.id} · API {item.apiVersion} · SHA-256 {item.sha256}
+                    </div>
+                    {item.notes.map((note, i) => (
+                      <div key={i}>{note}</div>
+                    ))}
+                  </details>
                 ))}
               </div>
+              {selected.length > 1 && (
+                <p className="text-muted-foreground text-sm">
+                  每个插件只投放到勾选范围中它支持的系统。渠道、版本准入和说明共用。
+                </p>
+              )}
+              {incompatible.length > 0 && (
+                <div role="alert" className="text-destructive text-sm">
+                  请为 {incompatible.map((entry) => entry.name).join('、')} 选择支持的系统。
+                </div>
+              )}
+              {selected.some((entry) => entry.grantVersion === 1) && (
+                <p className="text-muted-foreground text-sm">
+                  自动授权插件发布后，符合投放条件的新版客户端可直接安装。旧客户端继续使用兼容版本。
+                </p>
+              )}
+              {selected.some((entry) => entry.seal === 'QTENC1' && entry.grantVersion !== 1) && (
+                <p className="text-muted-foreground text-sm">
+                  手动解锁的历史版本需要单独交付解锁码，请勿写入更新说明。
+                </p>
+              )}
+              {progress && <p role="status">{progress}</p>}
               <label>投放系统</label>
               <Select
                 mode="multiple"
-                options={systems.filter((p) => selected.systems.includes(p.value))}
-                value={scope.platforms}
-                onChange={(values: number[]) =>
-                  setScope((prev) => ({ ...prev, platforms: values }))
-                }
+                disabled={saving}
+                options={systems.filter((p) => supported.includes(p.value))}
+                value={activeSystems}
+                onChange={(values: number[]) => {
+                  setCustomSystems(true);
+                  setScope((prev) => ({ ...prev, platforms: values ?? [] }));
+                }}
               />
               <label>渠道</label>
               <Select
+                disabled={saving}
                 options={channels}
                 value={scope.channel}
                 onChange={(value: string) => setScope((prev) => ({ ...prev, channel: value }))}
               />
               <div>应用版本准入（留空允许全部版本）</div>
-              {scope.platforms.map((system) => (
+              {activeSystems.map((system) => (
                 <div key={system} className="grid grid-cols-[100px_1fr] items-center gap-2">
                   <span>{systemLabel(system)}</span>
                   <Select
                     mode="multiple"
                     allowClear
+                    disabled={saving}
                     placeholder="全部版本"
                     options={versionOptions(versions, system, scope.appVersionCodes[system] ?? [])}
                     value={scope.appVersionCodes[system] ?? []}
@@ -628,6 +1009,7 @@ export default function SourceReleasesTab() {
               <label>更新说明</label>
               <Input.TextArea
                 rows={3}
+                disabled={saving}
                 maxLength={1024}
                 value={scope.notes}
                 placeholder="留空使用插件自带的更新说明"

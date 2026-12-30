@@ -17,6 +17,7 @@ class RateLimitAnnotationTest {
     @Test
     void previouslyUnprotectedWriteEndpointsAreRateLimited() {
         assertTrue(hasRateLimit(QtAppController.class, "reportSource"), "source/report 应限流");
+        assertTrue(hasRateLimit(QtAppController.class, "authorizeSource"), "source/authorize 应限流");
         assertTrue(hasRateLimit(QtAppUserController.class, "sendEmail"), "sendEmail 应限流");
         assertTrue(hasRateLimit(AppFeedbackController.class, "submit"), "feedback submit 应限流");
         assertTrue(hasRateLimit(AppFeedbackController.class, "reply"), "feedback reply 应限流");
