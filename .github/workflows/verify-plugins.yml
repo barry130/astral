@@ -1,0 +1,51 @@
+name: Verify official plugin delivery
+on:
+  push:
+    branches: [ci/official-plugin-grants-20261231]
+permissions:
+  contents: read
+jobs:
+  acceptance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28
+    services:
+      redis:
+        image: redis:8-alpine
+        ports:
+          - '127.0.0.1:16389:6379'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start isolated PostgreSQL on loopback
+        run: |
+          set -eu
+          export PATH="$(pg_config --bindir):$PATH"
+          initdb --auth=trust --username=astral_audit -D "$RUNNER_TEMP/plugins-pg" --locale=C --encoding=UTF8
+          pg_ctl start -D "$RUNNER_TEMP/plugins-pg" -w -l "$RUNNER_TEMP/pg.log" -o '-p 15329 -h 127.0.0.1'
+      - name: Run HTTP and service checks
+        shell: bash
+        run: |
+          set -eu
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export MAVEN_OPTS="-Xmx1700m -XX:ActiveProcessorCount=3"
+          export JAVA_TOOL_OPTIONS="-Xmx1100m -XX:ActiveProcessorCount=3"
+          java -version
+          if ! mvn -B -ntp -pl astral-server -am test \
+            '-Dtest=QtPlugin*Test,QtSource*Test,PluginIsolationTest,RateLimitAnnotationTest,AdminHttpAcceptanceTest#cookieLoginRestoresSessionAndLogoutRevokesIt+musicPluginsDeliverIndependentCatalogsReportAndWithdrawThroughHttp+routeSettingsRejectPrivateFieldsAndRaceTwoDevicesUnderTheSameAccount' \
+            -Dsurefire.failIfNoSpecifiedTests=false -Daudit.postgres.port=15329 -Daudit.redis.port=16389 \
+            > "$RUNNER_TEMP/verify.log" 2>&1; then
+            grep -E '^\[ERROR\] (Tests run:|[a-zA-Z.]+Test[. ]|/home/runner/|Failed to execute|Could not resolve)|^org.opentest4j.AssertionFailedError:' "$RUNNER_TEMP/verify.log" | head -n 12 | cut -c1-235 | sed 's/^/::error::/' || true
+            grep -hE '^Caused by: [a-zA-Z.]+|^\[ERROR\] (Non-resolvable|COMPILATION)' "$RUNNER_TEMP/verify.log" astral-server/target/http-acceptance-*/application.log 2>/dev/null | tail -8 | cut -c1-156 | sed 's/^/::error::/' || true
+            exit 1
+          fi
+          grep -E '^\[INFO\] Tests run: |^\[INFO\] BUILD SUCCESS' "$RUNNER_TEMP/verify.log" >> "$GITHUB_STEP_SUMMARY"
+          grep -E 'Tests run: 3, Failures: 0, Errors: 0, Skipped: 0.*AdminHttpAcceptanceTest' "$RUNNER_TEMP/verify.log"
+          echo "::notice::3 HTTP scenarios passed with PostgreSQL, Redis and the packaged application classpath."
+      - name: Stop isolated PostgreSQL
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/plugins-pg/postmaster.pid" ]; then
+            "$(pg_config --bindir)/pg_ctl" stop -D "$RUNNER_TEMP/plugins-pg" -m fast
+          fi
